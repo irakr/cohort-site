@@ -1,0 +1,49 @@
+---
+title: Cohort
+description: Share what is on your machines with the people you work with, under masks you choose.
+template: splash
+hero:
+  title: Work on the real thing, together
+  tagline: Cohort shares files, folders, logs and live app windows from your own machines with the people you work with. You decide what leaves, for how long, and what is hidden.
+  image:
+    file: ../../assets/cohort-mark.svg
+  actions:
+    - text: Download
+      link: https://github.com/irakr/cohort-release/releases/latest
+      icon: right-arrow
+    - text: Install on a server
+      link: /install/
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+<CardGrid>
+  <Card title="Shared under your masks" icon="seti:lock">
+    Keys, tokens and anything else you choose are hidden on your machine,
+    before a file, a PDF or a log line leaves it.
+  </Card>
+  <Card title="Every share is yours" icon="approve-check">
+    You decide who reads it and for how long. It ends when its time runs
+    out, or in one click.
+  </Card>
+  <Card title="Ask for what you need" icon="comment">
+    Ask someone for a file, a log or a window. They answer, and choose
+    what of it you see.
+  </Card>
+  <Card title="Your machines, from anywhere" icon="laptop">
+    Every machine you sign in to is one of your sources, reachable from
+    any of your devices and the web.
+  </Card>
+</CardGrid>
+
+## Install on a server
+
+One line installs the `cohort` command, signs the machine in and serves
+it from boot:
+
+```sh
+curl -fsSL https://github.com/irakr/cohort-release/releases/latest/download/install.sh | sh
+```
+
+More in [Install](/install/).

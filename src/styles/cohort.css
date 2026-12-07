@@ -1,0 +1,69 @@
+/* Cohort's look over Starlight's, from the app's own tokens
+   (cohort/app/src/styles/tokens.css): Inter, Night's dark and Light's sage
+   and mint neutrals, cobalt on links and focus, ink on what acts. No
+   gradients, no new accent. */
+
+:root {
+  --sl-font: 'Inter Variable', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+
+  /* Night. */
+  --sl-color-accent-low: #18264a;
+  --sl-color-accent: #5d93f5;
+  --sl-color-accent-high: #c6d8fb;
+  --sl-color-white: #ececec;
+  --sl-color-gray-1: #dcdcdf;
+  --sl-color-gray-2: #c8c8cc;
+  --sl-color-gray-3: #9b9ba0;
+  --sl-color-gray-4: #7f7f85;
+  --sl-color-gray-5: #2e2e32;
+  --sl-color-gray-6: #1c1c1e;
+  --sl-color-black: #131314;
+}
+
+:root[data-theme='light'] {
+  /* Light. */
+  --sl-color-accent-low: #dbe6fa;
+  --sl-color-accent: #1f5fd1;
+  --sl-color-accent-high: #173f8c;
+  --sl-color-white: #18181a;
+  --sl-color-gray-1: #28282b;
+  --sl-color-gray-2: #3a403c;
+  --sl-color-gray-3: #5b635e;
+  --sl-color-gray-4: #7e8781;
+  --sl-color-gray-5: #d5ddd8;
+  --sl-color-gray-6: #e7ede9;
+  --sl-color-gray-7: #f1f5f2;
+  --sl-color-black: #f6f9f7;
+}
+
+/* What acts is ink, as in the app: the primary button. */
+.sl-link-button.primary {
+  background: var(--sl-color-white);
+  border-color: var(--sl-color-white);
+  color: var(--sl-color-black);
+}
+
+/* Cards on a tone of their own, no outline, their icons in the text's grey:
+   colour is for state alone, as in the app. */
+.card {
+  border: none;
+  background-color: var(--sl-color-gray-6);
+  border-radius: 12px;
+}
+.card .icon {
+  color: var(--sl-color-gray-2);
+  background: transparent;
+  border: none;
+}
+
+/* The page in view on the sidebar: the chosen tone, never the accent. */
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+  background: var(--sl-color-gray-5);
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+:root[data-theme='light'] .sidebar-content a[aria-current='page'] {
+  background: var(--sl-color-gray-6);
+}

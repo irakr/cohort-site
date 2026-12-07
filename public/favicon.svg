@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- Cohort's mark, Orbit, for a browser tab: the app icon's tile edge to
+       edge (src-tauri/icons/cohort-mark.svg is the source of the rest). -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#34363c"/>
+      <stop offset="1" stop-color="#17181b"/>
+    </linearGradient>
+  </defs>
+  <rect width="24" height="24" rx="6" fill="url(#tile)"/>
+  <g transform="translate(3.1 3.1) scale(0.742)">
+    <circle cx="12" cy="12" r="8" fill="none" stroke="#ffffff" stroke-width="1.7" opacity="0.3"/>
+    <circle cx="12" cy="12" r="3.5" fill="#4c8dff"/>
+    <circle cx="12" cy="4" r="2.3" fill="#ffffff"/>
+    <circle cx="18.93" cy="16" r="2.3" fill="#ffffff"/>
+    <circle cx="5.07" cy="16" r="2.3" fill="#ffffff"/>
+  </g>
+</svg>

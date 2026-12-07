@@ -1,0 +1,6 @@
+# The short install lines and downloads: redirects to the latest release on
+# GitHub, never copies. The script and the command come from the release,
+# checked against its SHA256SUMS.
+/install.sh   https://github.com/irakr/cohort-release/releases/latest/download/install.sh   302
+/install.ps1  https://github.com/irakr/cohort-release/releases/latest/download/install.ps1  302
+/download/*   https://github.com/irakr/cohort-release/releases/latest/download/:splat       302

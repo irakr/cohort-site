@@ -1,0 +1,33 @@
+# Every push and pull request: the site builds, and its pages and files are
+# ASCII alone (no em dashes, no curly quotes), as Cohort's own are.
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install the locked dependencies
+        run: npm ci
+
+      - name: Build the site
+        run: npm run build
+
+      - name: Check every page is ASCII
+        shell: bash
+        run: |
+          if grep -rnP '[^\x00-\x7F]' src public astro.config.mjs README.md; then
+            echo "non-ASCII characters above: use plain - and ->, straight quotes"
+            exit 1
+          fi
