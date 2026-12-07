@@ -1,0 +1,12 @@
+// Cloudflare: the site is static files alone, built into dist/ by
+// `npm run build` and served as they are; `wrangler deploy` uploads them
+// and configures nothing. _redirects in dist/ carries the short install
+// lines.
+{
+  "name": "cohort-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

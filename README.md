@@ -27,7 +27,14 @@ sidebar in `astro.config.mjs`.
 
 ## Publishing
 
-Every push to `main` is built and published by Cloudflare Pages; a pull
-request gets a preview address of its own. Its build settings: framework
-Astro, build command `npm run build`, output `dist`, `NODE_VERSION` as in
-`.nvmrc`.
+Every push to `main` is built and published by Cloudflare (Workers and
+Pages, the `cohort-site` project), as static files alone: `wrangler.jsonc`
+names `dist/` as the site, so `wrangler deploy` uploads it and changes
+nothing. Its build settings:
+
+| Setting | Value |
+|---|---|
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+| Root directory | `/` |
+| Environment variable | `NODE_VERSION` = the version in `.nvmrc` |
