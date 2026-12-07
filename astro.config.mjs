@@ -1,12 +1,12 @@
 // Cohort's public site: the product page and the documentation for people
 // using Cohort (site-plan.md in the Cohort workspace). Astro with Starlight,
-// built to static pages and served by Cloudflare Pages.
+// built to static pages and served by Cloudflare at riglabs.space.
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
 export default defineConfig({
   // The address the site is served at: its canonical links and sitemap.
-  site: 'https://docs.riglabs.space',
+  site: 'https://riglabs.space',
   integrations: [
     starlight({
       title: 'Cohort',
