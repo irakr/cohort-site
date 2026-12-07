@@ -10,11 +10,11 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Cohort',
-      description: 'Share what is on your machines with the people you work with, under masks you choose.',
+      description: 'All your machines and files in one place, reachable from any of your devices, and shared safely when you choose.',
       logo: { src: './src/assets/cohort-mark.svg' },
       favicon: '/favicon.svg',
-      // Cohort's face and palette over Starlight's own (src/styles/cohort.css).
-      customCss: ['@fontsource-variable/inter', './src/styles/cohort.css'],
+      // Geist, and Cohort's palette over Starlight's own (src/styles/cohort.css).
+      customCss: ['@fontsource-variable/geist', '@fontsource-variable/geist-mono', './src/styles/cohort.css'],
       social: [
         { icon: 'github', label: 'Releases', href: 'https://github.com/irakr/cohort-release/releases/latest' },
       ],

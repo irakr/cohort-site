@@ -6,8 +6,11 @@ Pages. Nothing here is the Cohort app or its web app.
 
 ## Run it on your machine
 
-Node is pinned in `.nvmrc`.
+Node is pinned in `.nvmrc`, newer than the app's (Astro asks for
+22.23.4 or later), so switch to it first in this folder:
 
+    nvm install        # once: installs the version .nvmrc names
+    nvm use            # in every new terminal
     npm ci
     npm run dev        # http://localhost:4321, reloading as you edit
     npm run build      # the site, in dist/

@@ -1,45 +1,74 @@
 ---
-title: Work on the real thing, together
-description: Share what is on your machines with the people you work with, under masks you choose.
+title: All your machines and files, in one place
+description: Cohort brings every machine you use, your cloud drives and your uploads into one place you reach from any of your devices, and shares any of it safely when you choose.
 template: splash
 hero:
-  tagline: Cohort shares files, folders, logs and live app windows from your own machines with the people you work with. You decide what leaves, for how long, and what is hidden.
+  tagline: Cohort brings every machine you use, your cloud drives and your uploads into one place, reachable from any of your devices. Browse their files, follow their logs and keep an eye on their health, without moving anything.
   image:
     file: ../../assets/cohort-mark.svg
   actions:
     - text: Download
       link: https://github.com/irakr/cohort-release/releases/latest
       icon: right-arrow
-    - text: Install on a server
+    - text: Install on headless machines
       link: /install/
       variant: minimal
 ---
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
+import RealmDiagram from '../../components/RealmDiagram.astro';
+import ShareDiagram from '../../components/ShareDiagram.astro';
 
 <CardGrid>
-  <Card title="Shared under your masks" icon="seti:lock">
-    Keys, tokens and anything else you choose are hidden on your machine,
-    before a file, a PDF or a log line leaves it.
+  <Card title="Every source in one place" icon="seti:folder">
+    Your laptops, desktops and servers running Cohort, your Google Drive
+    accounts and your uploads, side by side. Files are browsed where they
+    are; nothing is copied in.
   </Card>
-  <Card title="Every share is yours" icon="approve-check">
+  <Card title="Your machines at a glance" icon="laptop">
+    What happened on each machine, its alarms, its CPU, memory, disk and
+    network, its logs, traffic and programs, without opening anything.
+  </Card>
+  <Card title="From any device" icon="phone">
+    The desktop app, the web app or the command line: your machines are
+    there wherever you sign in, and only on devices you have verified.
+  </Card>
+  <Card title="Your agents, on your terms" icon="puzzle">
+    Your AI agents work with what you give them access to, for as long as
+    you say, and nothing more.
+  </Card>
+</CardGrid>
+
+## How it fits together
+
+<RealmDiagram />
+
+## Share, when you choose
+
+Any file, folder, log or window in Cohort can be shared with the people
+you work with, and it stays yours the whole time.
+
+<ShareDiagram />
+
+<CardGrid>
+  <Card title="Hidden before it leaves" icon="seti:lock">
+    Keys, tokens, personal details and anything you pick are masked on
+    your machine, before a file, a PDF or a log line ever leaves it.
+  </Card>
+  <Card title="Yours to end" icon="approve-check">
     You decide who reads it and for how long. It ends when its time runs
-    out, or in one click.
+    out, or in one click, and every open is recorded.
   </Card>
   <Card title="Ask for what you need" icon="comment">
     Ask someone for a file, a log or a window. They answer, and choose
     what of it you see.
   </Card>
-  <Card title="Your machines, from anywhere" icon="laptop">
-    Every machine you sign in to is one of your sources, reachable from
-    any of your devices and the web.
-  </Card>
 </CardGrid>
 
-## Install on a server
+## Install on headless machines
 
-One line installs the `cohort` command, signs the machine in and serves
-it from boot:
+One line installs the `cohort` command on a server or any machine, signs
+it in and keeps it available from boot:
 
 ```sh
 curl -fsSL https://github.com/irakr/cohort-release/releases/latest/download/install.sh | sh
