@@ -1,8 +1,15 @@
 import { defineCollection } from 'astro:content';
-import { docsLoader } from '@astrojs/starlight/loaders';
-import { docsSchema } from '@astrojs/starlight/schema';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
 
-// Every page of the site is a Markdown file in src/content/docs.
+// Every docs page is a Markdown (or MDX) file in src/content/docs, served
+// at /<its name>/ and placed in the sidebar by src/docsNav.ts.
 export const collections = {
-  docs: defineCollection({ loader: docsLoader(), schema: docsSchema() }),
+  docs: defineCollection({
+    loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/docs' }),
+    schema: z.object({
+      title: z.string(),
+      description: z.string(),
+    }),
+  }),
 };

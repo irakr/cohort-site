@@ -1,0 +1,386 @@
+---
+// The product page: why and when you need Cohort, then a section for each
+// thing it does, each playing its scene once as it is reached (the script
+// at the foot), the sections down the right and Next at the foot. Its look
+// is its own (styles/landing.css). A docs link shows only where its page
+// exists (src/docsNav.ts). Every name on it is made up.
+import { getCollection } from 'astro:content';
+import '@fontsource-variable/inter/opsz.css';
+import '@fontsource-variable/space-grotesk';
+import '../styles/site.css';
+import '../styles/landing.css';
+import AppShot from '../components/shots/AppShot.astro';
+import FilesShot from '../components/shots/FilesShot.astro';
+import LogsShot from '../components/shots/LogsShot.astro';
+import EventsShot from '../components/shots/EventsShot.astro';
+import DownloadButtons from '../components/DownloadButtons.astro';
+import Book from '../components/icons/Book.astro';
+import Out from '../components/icons/Out.astro';
+import { docsHome, docsHref } from '../docsNav';
+
+const pages = new Set((await getCollection('docs')).map((d) => d.id));
+const doc = (page: string, anchor = '') => (pages.has(page) ? docsHref(page) + anchor : null);
+
+const sections = [
+  ['hero', 'Intro'], ['realm', 'Your realm'], ['files', 'Files'], ['logs', 'Log streams'], ['events', 'Events'],
+  ['collab', 'Collaboration'], ['mask', 'Data masking'], ['agents', 'AI agents'], ['more', 'Everything else'], ['get', 'Download'],
+];
+const glow = (rgb: string, x: number) => `background: radial-gradient(42% 52% at ${x}% 50%, rgba(${rgb}, .14), transparent 72%)`;
+
+const devices = [['Desktop app', 'macOS, Windows, Linux', 90], ['Web app', 'any browser', 232], ['Command line', 'servers, terminals', 374]] as const;
+const sources = [['Your computers', 'files, windows, logs', 46], ['Your servers', 'serving from boot', 168], ['Google Drive', 'every account you add', 290], ['Uploads', 'from the web app', 412]] as const;
+
+const envLines = [
+  ['APP_ENV', 'production'], ['DATABASE_URL', 'postgres://app:', 'hunter2-prod', 'cred'], ['STRIPE_SECRET_KEY', '', 'sk_live_51Hf8a2', 'key'],
+  ['SESSION_SECRET', '', '9f3c2e7d1a', 'key'], ['ADMIN_EMAIL', '', 'ops@example.com', 'cred'], ['LOG_LEVEL', 'info'],
+  ['WORKERS', '8'], ['ALLOWED_HOSTS', '', 'db.internal', 'cred'], ['SUPPORT_CUSTOMER', '', 'CUST-204918', 'yours'], ['FEATURE_CHECKOUT_V2', 'true'],
+];
+// Each secret is masked as the scan passes it; each counter steps up then.
+const at = (i: number) => ((i + 0.6) / envLines.length).toFixed(3);
+const steps = (kind: string) => {
+  let n = 0;
+  const out = ['0:0'];
+  envLines.forEach((l, i) => { if (l[3] === kind) out.push(`${at(i)}:${++n}`); });
+  return out.join(',');
+};
+
+const answer = '214 of the 502s came from the payments upstream timing out after 30 s, between 10:41 and 10:52. The deploy at 10:40 lowered its pool from 16 to 4; raising it back should stop them.';
+const mcpCmd = 'claude mcp add --transport http cohort https://your-hub/mcp';
+
+const icons = {
+  window: 'M3 5h18v14H3zM3 9h18',
+  traffic: 'M4 6h16M4 10h10M4 14h16M4 18h8',
+  cloud: 'M7 18a5 5 0 0 1-.5-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z',
+  tag: 'M4 4h8l8 8-8 8-8-8zM8 8h.01',
+  shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
+  term: 'M4 5h16v14H4zM8 10l3 2-3 2M13 15h3',
+};
+const cards = [
+  ['Windows', 'Share a live window, view only, while someone watches.', icons.window],
+  ['Network traffic', 'Capture packets on a machine and read them as they pass.', icons.traffic],
+  ['Your drives', 'Every Google Drive account, read where its files are.', icons.cloud],
+  ['Labels', 'Your own labels on anything, kept private to your devices.', icons.tag],
+  ['Verified devices', 'Passkeys first. A new device reads nothing until one of yours lets it in.', icons.shield],
+  ['A terminal too', 'The cohort command does it all on a server, from boot.', icons.term],
+];
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cohort - every machine, from anywhere, shared safely</title>
+    <meta name="description" content="Cohort connects the computers, servers and drives you use. Open a server's files from your laptop, follow its logs, watch its health, and share any of it with a colleague or an AI agent, with secrets masked before anything leaves." />
+    <link rel="canonical" href={new URL('/', Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content="Cohort - every machine, from anywhere, shared safely" />
+    <meta property="og:description" content="Open a server's files from your laptop, follow its logs, watch its health, and share any of it safely." />
+  </head>
+  <body>
+    <div class="landing">
+      <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+
+      <a class="landing-brand" href="#hero">
+        <span class="tile glass"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1"></circle><circle cx="12" cy="12" r="3.3" fill="#fff"></circle><circle cx="12" cy="4" r="1.9" fill="#fff"></circle><circle cx="18.9" cy="16" r="1.9" fill="#fff"></circle><circle cx="5.1" cy="16" r="1.9" fill="#fff"></circle></svg></span>
+        <b class="display">Cohort</b>
+      </a>
+
+      <nav class="sections" aria-label="Sections">
+        {sections.map(([id, name], i) => <a href={`#${id}`} data-section={id} aria-current={i === 0 ? 'true' : 'false'}>{name}</a>)}
+        <a class="doclink" href={docsHome}><Book />Docs<Out /></a>
+      </nav>
+      <a class="next glass" href="#realm"><span class="dim">Next</span><b>Your realm</b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"></path></svg></a>
+
+      <section id="hero" class="hero" style="--tone: #9db8ff">
+        <div class="glow" aria-hidden="true" style={`position: absolute; inset: 0; z-index: -1; ${glow('157,184,255', 50)}`}></div>
+        <h1 class="display">
+          <span class="rise" style="animation-delay: .1s">Every machine, from anywhere.</span>
+          <span class="rise silver" style="animation-delay: .35s">Shared safely.</span>
+        </h1>
+        <p class="hero-lede soft rise" style="animation-delay: .6s">Cohort connects the computers, servers and drives you use. Open a server's files from your laptop, follow its logs, watch its health, and share any of it with a colleague or an AI agent, with secrets masked before anything leaves.</p>
+        <div class="hero-acts rise" style="animation-delay: .8s">
+          <a class="btn-ink" href="#get">Download</a>
+          <a class="btn-glass glass" href="#realm">See how it works</a>
+          <a class="doclink" href={docsHome}><Book />Read the docs<Out /></a>
+        </div>
+        <div class="whens">
+          <div class="when glass rise" style="animation-delay: 1.05s"><small>When</small><b>A server acts up while you're away</b><span>Open its logs and stats from your laptop or phone.</span></div>
+          <div class="when glass rise" style="animation-delay: 1.2s"><small>When</small><b>A colleague needs the log, not your password</b><span>Share it for an hour, secrets masked, ended in one click.</span></div>
+          <div class="when glass rise" style="animation-delay: 1.35s"><small>When</small><b>An AI agent needs context, not your whole disk</b><span>Give it one file or log, for as long as you say.</span></div>
+        </div>
+      </section>
+
+      <section id="realm" class="scene" style="--tone: #8fb0ff" data-play="1">
+        <div class="glow" aria-hidden="true" style={glow('143,176,255', 72)}></div>
+        <div class="row">
+          <div class="copy reveal-on">
+            <div class="label display"><span>01</span>Your realm</div>
+            <h2 class="display">Every machine, drive and upload. One place.</h2>
+            <p>Laptops, desktops and servers, your Google Drive accounts and your uploads, reachable from any device you have verified. Nothing is copied in.</p>
+            {doc('sources') && <a class="doclink" href={doc('sources')}><Book />Sources and machines<Out /></a>}
+          </div>
+          <div class="realm-map">
+            <figure class="fit" role="img" aria-label="Your desktop app, web app and command line reach one realm holding your computers, servers, Google Drive accounts and uploads" data-w="640" data-h="520" style="overflow: visible">
+              <div class="fit-in" aria-hidden="true" style="width: 640px; height: 520px; position: relative">
+                <svg width="640" height="520" viewBox="0 0 640 520" style="left: 0; top: 0">
+                  {devices.map(([, , y], i) => <path pathLength="1" d={`M170 ${y + 28} C 210 ${y + 28}, 210 260, 245 260`} style={`transition-delay: ${0.7 + i * 0.15}s`}></path>)}
+                  {sources.map(([, , y], i) => <path pathLength="1" d={`M395 260 C 430 260, 430 ${y + 28}, 470 ${y + 28}`} style={`transition-delay: ${1.5 + i * 0.15}s`}></path>)}
+                </svg>
+                {devices.map(([t, l, y], i) => <div class="node glass from-left" style={`left: 0; top: ${y}px; transition-delay: ${0.3 + i * 0.15}s`}><b>{t}</b><span>{l}</span></div>)}
+                {sources.map(([t, l, y], i) => <div class="node glass from-right" style={`left: 470px; top: ${y}px; transition-delay: ${1.1 + i * 0.15}s`}><b>{t}</b><span>{l}</span></div>)}
+                <div class="core glass">
+                  <svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1"></circle><circle cx="12" cy="12" r="3.3" fill="#fff"></circle><circle cx="12" cy="4" r="1.9" fill="#fff"></circle><circle cx="18.9" cy="16" r="1.9" fill="#fff"></circle><circle cx="5.1" cy="16" r="1.9" fill="#fff"></circle></svg>
+                  <b>One realm</b>
+                </div>
+              </div>
+            </figure>
+          </div>
+        </div>
+        <div class="tray glass" data-play="1"><AppShot /></div>
+      </section>
+
+      <section id="files" class="scene" style="--tone: #7fd8c8" data-play="1">
+        <div class="glow" aria-hidden="true" style={glow('127,216,200', 30)}></div>
+        <div class="head"><div class="copy-wide">
+          <div class="label display"><span>02</span>Files</div>
+          <h2 class="display">Open a server's files from your laptop.</h2>
+          <p>Browse any machine of yours, or a Google Drive, where the files are. Open text, PDFs, images and code; search by name. Nothing is copied in.</p>
+          {doc('files') && <a class="doclink" href={doc('files')}><Book />Browsing files<Out /></a>}
+        </div></div>
+        <div class="tray glass"><FilesShot /></div>
+      </section>
+
+      <section id="logs" class="scene" style="--tone: #86cdea" data-play="1">
+        <div class="glow" aria-hidden="true" style={glow('134,205,234', 70)}></div>
+        <div class="head"><div class="copy-wide">
+          <div class="label display"><span>03</span>Log streams</div>
+          <h2 class="display">Follow any log, live, from anywhere.</h2>
+          <p>A file as it is written, a command's output, the system's own log or a packet capture. Filter it, ask it a question about the last hour, keep its history.</p>
+          {doc('logs') && <a class="doclink" href={doc('logs')}><Book />Logs and traffic<Out /></a>}
+        </div></div>
+        <div class="tray glass"><LogsShot /></div>
+      </section>
+
+      <section id="events" class="scene" style="--tone: #f2c07a" data-play="1">
+        <div class="glow" aria-hidden="true" style={glow('242,192,122', 30)}></div>
+        <div class="head"><div class="copy-wide">
+          <div class="label display"><span>04</span>Events</div>
+          <h2 class="display">Know when a machine needs you.</h2>
+          <p>Pick what to listen for from a catalog, or write your own condition. Each machine judges it on itself, raises an alarm and says when it is back to normal.</p>
+          {doc('events') && <a class="doclink" href={doc('events')}><Book />Events and alarms<Out /></a>}
+        </div></div>
+        <div class="tray glass"><EventsShot /></div>
+      </section>
+
+      <section id="collab" class="scene" style="--tone: #c3a8ff" data-play="5200">
+        <div class="glow" aria-hidden="true" style={glow('195,168,255', 70)}></div>
+        <div class="row">
+          <div class="copy">
+            <div class="label display"><span>05</span>Collaboration</div>
+            <h2 class="display">Work it through together.</h2>
+            <p>Open a collaboration, bring people in, and share a file, a log or a window for as long as you say. Comment on a line, ask for what you need, and end any share in one click.</p>
+            {doc('collaborations') && <a class="doclink" href={doc('collaborations')}><Book />Collaborations and sharing<Out /></a>}
+          </div>
+          <div class="collab glass" aria-label="People in a collaboration share items, comment on a log line and answer an ask" role="img">
+            <div class="collab-top">
+              <b>Release review</b>
+              {['AK', 'MR', 'YO'].map((f, i) => <i class="face" style={`transition-delay: ${0.1 + i * 0.18}s`}>{f}</i>)}
+            </div>
+            <div class="collab-body">
+              <div class="collab-items">
+                {[['app.log', 'Log, live, under Safe default'], ['deploy/', 'Folder, names only'], ['report.pdf', 'File, 1 day']].map(([n, l], i) => <div class="glass" style={`transition-delay: ${0.6 + i * 0.15}s`}><b>{n}</b><span>{l}</span></div>)}
+              </div>
+              <div class="collab-talk">
+                <div class="collab-log mono"><div>10:40:58 INFO deploy 4f2c done</div><div class="hl" data-at="0.3">10:41:03 WARN retry payments 1/3</div><div>10:41:04 ERROR upstream timeout</div></div>
+                <div class="bubble glass reveal" data-at="0.3"><b>Maya</b> <span class="dim">on line 2</span><div class="soft">The retries start right after the deploy.</div></div>
+                <div class="bubble reply glass reveal" data-at="0.48"><b>You</b><div class="soft">Rolling back the pool size now.</div></div>
+                <div style="flex: 1"></div>
+                <div class="ask glass reveal" data-at="0.66">
+                  <div><b>Alex</b> <span class="soft">asks you for nginx.conf</span></div>
+                  <span class="swap" data-at="0.86"><span class="before">Share</span><span class="after">Shared for 1 hour</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="mask" class="scene" style="--tone: #8fe0b4" data-play="3200">
+        <div class="glow" aria-hidden="true" style={glow('143,224,180', 30)}></div>
+        <div class="row rev">
+          <div class="codecard glass mono" role="img" aria-label="A shared config file whose secrets are masked one by one, including a customer id found by your own filter">
+            <div class="codecard-head"><b>production.env</b><span class="dim">shared with Alex</span></div>
+            {envLines.map(([k, plain, secret], i) => (
+              <div class="codeline"><span>{i + 1}</span><span>{k}<span class="dim">=</span>{plain}{secret && <span class="secret" data-at={at(i)}><span>{secret}</span></span>}</span></div>
+            ))}
+            <div class="scan" data-scan></div>
+          </div>
+          <div class="copy">
+            <div class="label display"><span>06</span>Data masking</div>
+            <h2 class="display">Secrets turn to glass on your own machine.</h2>
+            <p>Keys, passwords, addresses and anything you pick are hidden before a byte is sent. Each person reads under a mask of their own.</p>
+            <p>Use Cohort's filters, or make your own: an exact word or a pattern, for text, PDFs and images, saved as masks you use again.</p>
+            {doc('masks') && <a class="doclink" href={doc('masks')}><Book />Data masking<Out /></a>}
+            <div class="counts">
+              <div class="count glass"><b data-values={steps('key')}>0</b><span>Keys and tokens</span></div>
+              <div class="count glass"><b data-values={steps('cred')}>0</b><span>Credentials and personal</span></div>
+              <div class="count glass"><b data-values={steps('yours')}>0</b><span>Your filters</span></div>
+            </div>
+            <div class="filtercard glass reveal" data-at="0.86">
+              <div class="filtercard-head"><b>Customer IDs</b><span>Your filter</span></div>
+              <div class="mono soft" style="font-size: 13px; margin-top: 6px">CUST-[0-9]&#123;6&#125;  -&gt;  ********</div>
+              <div class="chips" style="margin-top: 10px"><span class="glass">Pattern</span><span class="glass">Text</span><span class="glass">PDF</span><span class="glass">Image</span><span style="flex: 1"></span><span class="soft">found 1</span></div>
+              {doc('masks') && <a class="doclink small" href={doc('masks', '#your-own-filters')}><Book />Make your own filter<Out /></a>}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="agents" class="scene" style="--tone: #d1a6ff" data-play="7000">
+        <div class="glow" aria-hidden="true" style={glow('209,166,255', 70)}></div>
+        <div class="row">
+          <div class="copy">
+            <div class="label display"><span>07</span>AI agents</div>
+            <h2 class="display">They read what you give them. Nothing more.</h2>
+            <p>Your agents see what you have and ask before they read: a file or a log, under a mask, for as long as you say.</p>
+            {doc('agents') && <a class="doclink" href={doc('agents')}><Book />Your agents<Out /></a>}
+            <div class="mcp glass" data-play="3000">
+              <div style="display: flex; justify-content: space-between"><b>From any agent, over MCP</b></div>
+              <div class="mcp-lines mono">
+                <div><span class="dim">$ </span><span data-type={mcpCmd} data-from="0" data-to="0.45"></span></div>
+                <div class="soft reveal" data-at="0.55">Opening Cohort to sign in...</div>
+                <div class="reveal" data-at="0.75">Connected as an agent of yours. Revoke it any time.</div>
+              </div>
+              <div class="chips reveal" data-at="0.88" style="margin-top: 12px; font-size: 12.5px"><span class="glass">Claude Code</span><span class="glass">Claude Desktop</span><span class="glass">Cursor</span><span class="glass">any MCP client</span></div>
+              {doc('agents/mcp') && <a class="doclink small" href={doc('agents/mcp')}><Book />Connect an outside agent<Out /></a>}
+            </div>
+          </div>
+          <div class="agentwin glass" role="img" aria-label="An agent asks for a log, is given it for a day under a mask, asks the log a question and answers">
+            <div class="agentwin-top">
+              <span class="tile glass"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"></rect><path d="M12 4v4M9 13h.01M15 13h.01"></path></svg></span>
+              <div style="flex: 1"><b>Release helper</b><div class="dim" style="font-size: 12px">Cohort agent</div></div>
+              <span class="soft" style="font-size: 12px" data-values="0:ready,0.06:working,0.27:waiting for you,0.34:working,0.97:ready">ready</span>
+            </div>
+            <div class="agentwin-talk">
+              <div class="you glass reveal" data-at="0">Why did checkout return 502s this morning?</div>
+              <div class="step reveal" data-at="0.1"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>Looked in your sources: access.log on build-server</div>
+              <div class="askcard glass reveal" data-at="0.2">
+                <div><b>Asked you for access.log</b> <span class="soft">to read the 502s around 10:40</span></div>
+                <div class="chips"><span class="glass">Safe default</span><span class="glass">1 day</span><span style="flex: 1"></span><span class="swap" data-at="0.34"><span class="before">Approve</span><span class="after"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Approved</span></span></div>
+              </div>
+              <div class="step reveal" data-at="0.4" style="display: block">
+                <div style="display: flex; justify-content: space-between; gap: 12px"><span>Asked access.log: 502s since 10:00, by upstream</span><span class="mono"><span data-count="2180" data-from="0.45" data-to="0.6">0</span> lines, <span data-count="214" data-from="0.45" data-to="0.6">0</span> matched</span></div>
+                <div class="querybar"><i data-bar data-from="0.45" data-to="0.6"></i></div>
+              </div>
+              <div class="answer reveal" data-at="0.62"><span data-type={answer} data-from="0.64" data-to="0.97"></span></div>
+            </div>
+            <div class="composer"><span>Ask Release helper</span><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></i></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="more" class="more" style="--tone: #9db8ff; position: relative; isolation: isolate" data-play="1">
+        <div class="glow" aria-hidden="true" style={`position: absolute; inset: 0; z-index: -1; ${glow('157,184,255', 50)}`}></div>
+        <h2 class="display">And everything around it.</h2>
+        <div class="cards">
+          {cards.map(([t, l, d], i) => (
+            <div class="card glass" style={`transition-delay: ${i * 0.12}s`}>
+              <span class="tile glass"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={d}></path></svg></span>
+              <div><b>{t}</b><p>{l}</p></div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="get" class="get" style="--tone: #a9c4ff; position: relative; isolation: isolate" data-play="1">
+        <div class="glow" aria-hidden="true" style={`position: absolute; inset: 0; z-index: -1; ${glow('169,196,255', 50)}`}></div>
+        <h2 class="display reveal-on">Bring every machine in.</h2>
+        <DownloadButtons />
+        <div class="installline glass mono"><code><span class="dim">$ </span>curl -fsSL https://riglabs.space/install.sh | sh</code><button type="button" data-copy="curl -fsSL https://riglabs.space/install.sh | sh" aria-label="Copy"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg></button></div>
+        {doc('install') && <div><a class="doclink" href={doc('install')}><Book />Install guide<Out /></a></div>}
+        <div class="landing-foot">Cohort . riglabs.space<br /><a href={docsHome}>Docs</a><a href="/releases">Releases</a></div>
+      </section>
+    </div>
+
+    <script>
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const clamp = (x: number) => Math.min(1, Math.max(0, x));
+      const num = (el: Element, name: string) => Number((el as HTMLElement).dataset[name]);
+      const seg = (t: number, el: Element) => clamp((t - num(el, 'from')) / (num(el, 'to') - num(el, 'from')));
+
+      // A scene (an element with data-play, its length in ms): the first time
+      // it is in view it is marked .on and its moments play once, t from 0
+      // to 1. A moment belongs to the nearest scene around it.
+      function moments(scene: HTMLElement) {
+        return [...scene.querySelectorAll<HTMLElement>('[data-at],[data-type],[data-count],[data-bar],[data-scan],[data-values]')]
+          .filter((el) => el.closest('[data-play]') === scene);
+      }
+      function draw(scene: HTMLElement, t: number) {
+        for (const el of moments(scene)) {
+          const d = el.dataset;
+          if (d.at !== undefined) el.classList.toggle('shown', t >= Number(d.at));
+          if (d.type !== undefined) el.textContent = d.type.slice(0, Math.round(d.type.length * seg(t, el)));
+          if (d.count !== undefined) el.textContent = Math.round(Number(d.count) * seg(t, el)).toLocaleString('en-US');
+          if (d.bar !== undefined) el.style.width = `${(seg(t, el) * 100).toFixed(1)}%`;
+          if (d.scan !== undefined) {
+            el.style.top = `${64 + t * 330}px`;
+            el.style.opacity = t > 0.01 && t < 0.98 ? '1' : '0';
+          }
+          if (d.values !== undefined) {
+            let v = '';
+            for (const step of d.values.split(',')) {
+              const [when, word] = step.split(':');
+              if (t >= Number(when)) v = word;
+            }
+            el.textContent = v;
+          }
+        }
+      }
+      function play(scene: HTMLElement) {
+        scene.classList.add('on');
+        const length = still ? 1 : Number(scene.dataset.play) || 1;
+        const start = performance.now();
+        const tick = (now: number) => {
+          const t = clamp((now - start) / length);
+          draw(scene, t);
+          if (t < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+      const scenes = [...document.querySelectorAll<HTMLElement>('[data-play]')];
+      scenes.forEach((s) => draw(s, 0));
+      const first = new IntersectionObserver((all) => all.forEach((e) => {
+        if (!e.isIntersecting) return;
+        first.unobserve(e.target);
+        play(e.target as HTMLElement);
+      }), { threshold: 0.3 });
+      scenes.forEach((s) => first.observe(s));
+
+      // Where you are, down the right, and what comes next, at the foot.
+      const links = [...document.querySelectorAll<HTMLAnchorElement>('.sections a[data-section]')];
+      const next = document.querySelector<HTMLAnchorElement>('.next')!;
+      const where = new IntersectionObserver((all) => all.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const at = links.findIndex((a) => a.dataset.section === e.target.id);
+        links.forEach((a, i) => a.setAttribute('aria-current', i === at ? 'true' : 'false'));
+        const after = links[at + 1];
+        next.hidden = !after;
+        if (after) {
+          next.href = `#${after.dataset.section}`;
+          next.querySelector('b')!.textContent = after.textContent;
+        }
+      }), { rootMargin: '-50% 0px -50% 0px' });
+      links.forEach((a) => { const s = document.getElementById(a.dataset.section!); if (s) where.observe(s); });
+
+      // Copy the install line.
+      document.querySelectorAll<HTMLButtonElement>('.installline button').forEach((b) =>
+        b.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(b.dataset.copy ?? '');
+          b.classList.add('done');
+          setTimeout(() => b.classList.remove('done'), 1500);
+        }),
+      );
+    </script>
+  </body>
+</html>

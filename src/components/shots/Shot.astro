@@ -1,0 +1,18 @@
+---
+// A picture of the app drawn in the page's own tokens (site.css's .s-*), at
+// 1160 by 680, in a window frame. Every name in it is made up: never a real
+// machine, system or person.
+import Fit from './Fit.astro';
+
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+---
+
+<Fit w={1160} h={680} label={label}>
+  <div class="s-win">
+    <div class="s-chrome"><span></span><span></span><span></span></div>
+    <slot />
+  </div>
+</Fit>

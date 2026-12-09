@@ -1,0 +1,49 @@
+---
+// The bar over every page: the mark, where to go, search, light or dark,
+// and Download. Glass: what scrolls under it is blurred.
+import Mark from './Mark.astro';
+import { docsHome } from '../docsNav';
+
+interface Props {
+  docs?: boolean;
+}
+const { docs = false } = Astro.props;
+---
+
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href={docs ? docsHome : '/'}>
+      <Mark size={26} />
+      <span>Cohort</span>
+      {docs && <span class="brand-sub">Docs</span>}
+    </a>
+    <nav class="bar-nav" aria-label="Site">
+      <a href="/">Product</a>
+      <a href={docsHome} aria-current={docs ? 'page' : undefined}>Docs</a>
+      <a href="/#get">Download</a>
+    </nav>
+    <span class="bar-gap"></span>
+    <button class="search-open" type="button" data-search-open aria-label="Search the docs">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+      <span class="search-word">Search</span>
+      <kbd>Cmd K</kbd>
+    </button>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="Light or dark">
+      <svg class="when-dark" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+      <svg class="when-light" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+    </button>
+    <a class="btn btn-ink btn-sm" href="/#get">Download</a>
+  </div>
+</header>
+
+<script>
+  // Light or dark: the visitor's choice, kept in this browser; until they
+  // choose, their system's (set before paint in Base.astro).
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem('cohort-theme', next);
+    }),
+  );
+</script>

@@ -1,0 +1,97 @@
+---
+// Every docs page's frame: the sidebar (Overview first, then
+// src/docsNav.ts's groups, only pages that exist), the page in its column,
+// and "On this page" where the page has headings.
+import { getCollection } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
+import Base from './Base.astro';
+import { docsNav, docsHome, docsHref } from '../docsNav';
+
+interface Props {
+  title: string;
+  description: string;
+  current: string; // 'overview' or a page's name
+  headings?: MarkdownHeading[];
+}
+const { title, description, current, headings = [] } = Astro.props;
+
+const titles = new Map((await getCollection('docs')).map((d) => [d.id, d.data.title]));
+const groups = docsNav
+  .map((g) => ({ label: g.label, pages: g.pages.filter((p) => titles.has(p)).map((p) => ({ id: p, title: titles.get(p)! })) }))
+  .filter((g) => g.pages.length > 0);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<Base title={title} description={description} docs>
+  <div class="docs">
+    <details class="docs-menu" open>
+      <summary>Menu</summary>
+      <nav class="docs-nav" aria-label="Docs">
+        <div class="docs-group">
+          <a href={docsHome} aria-current={current === 'overview' ? 'page' : undefined}>Overview</a>
+        </div>
+        {groups.map((g) => (
+          <div class="docs-group">
+            <span class="docs-group-name">{g.label}</span>
+            {g.pages.map((p) => (
+              <a href={docsHref(p.id)} aria-current={p.id === current ? 'page' : undefined}>{p.title}</a>
+            ))}
+          </div>
+        ))}
+      </nav>
+    </details>
+
+    <main class="docs-main">
+      <slot />
+      {toc.length > 0 && (
+        <aside class="toc" aria-label="On this page">
+          <span class="toc-head">On this page</span>
+          {toc.map((h) => (
+            <a href={`#${h.slug}`} class={h.depth === 3 ? 'toc-sub' : undefined}>{h.text}</a>
+          ))}
+        </aside>
+      )}
+    </main>
+  </div>
+</Base>
+
+<script>
+  // The sidebar stands open on a wide page; on a narrow one it is a Menu
+  // that starts closed.
+  const menu = document.querySelector<HTMLDetailsElement>('.docs-menu');
+  if (menu && matchMedia('(max-width: 56rem)').matches) menu.open = false;
+
+  // Copy on every code box, on its first line.
+  document.querySelectorAll<HTMLPreElement>('.prose pre').forEach((pre) => {
+    const box = document.createElement('div');
+    box.className = 'code';
+    pre.replaceWith(box);
+    box.append(pre);
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'code-copy';
+    copy.setAttribute('aria-label', 'Copy');
+    copy.innerHTML =
+      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>';
+    copy.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(pre.innerText.replace(/\n$/, ''));
+      copy.classList.add('done');
+      setTimeout(() => copy.classList.remove('done'), 1500);
+    });
+    box.append(copy);
+  });
+
+  // "On this page" marks the section in view.
+  const links = new Map<string, HTMLAnchorElement>();
+  document.querySelectorAll<HTMLAnchorElement>('.toc a').forEach((a) => links.set(a.hash.slice(1), a));
+  const heads = [...document.querySelectorAll<HTMLElement>('.prose h2[id], .prose h3[id]')];
+  function mark() {
+    let current = heads[0];
+    for (const h of heads) if (h.getBoundingClientRect().top < 120) current = h;
+    links.forEach((a, id) => a.classList.toggle('here', id === current?.id));
+  }
+  if (heads.length) {
+    addEventListener('scroll', mark, { passive: true });
+    mark();
+  }
+</script>

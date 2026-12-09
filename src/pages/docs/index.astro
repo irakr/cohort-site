@@ -1,0 +1,47 @@
+---
+// The docs' landing page, /docs/: where to start, then every group with
+// its pages. Only pages that exist are listed (src/docsNav.ts).
+import { getCollection } from 'astro:content';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { docsNav, docsHref } from '../../docsNav';
+
+const pages = new Map((await getCollection('docs')).map((d) => [d.id, d.data]));
+const starts = [
+  { id: 'install', title: 'Install', line: 'The app on a computer, or one line on a server.', icon: 'M12 3v12M7 10l5 5 5-5M5 21h14' },
+  { id: 'masks', title: 'Data masking', line: 'Hide secrets before anything leaves your machine.', icon: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 8v8M8.5 14l7-4M8.5 10l7 4' },
+  { id: 'agents/mcp', title: 'Connect an outside agent', line: 'Claude Code, Claude Desktop or Cursor over MCP.', icon: 'M12 8V4H8M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM9 13v2M15 13v2' },
+].filter((s) => pages.has(s.id));
+const groups = docsNav
+  .map((g) => ({ label: g.label, pages: g.pages.filter((p) => pages.has(p)).map((p) => ({ id: p, ...pages.get(p)! })) }))
+  .filter((g) => g.pages.length > 0);
+---
+
+<DocsLayout title="Cohort docs" description="How to install Cohort, reach your machines, share safely and work with AI agents." current="overview">
+  <div class="docs-home">
+    <h1>Cohort docs</h1>
+    <p class="lede">How to install Cohort, reach your machines, share safely and work with AI agents.</p>
+
+    <h2>Start here</h2>
+    <div class="docs-starts">
+      {starts.map((s) => (
+        <a class="docs-start" href={docsHref(s.id)}>
+          <span class="docs-start-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={s.icon}></path></svg></span>
+          <span class="docs-start-title">{s.title}</span>
+          <span class="docs-start-line">{s.line}</span>
+        </a>
+      ))}
+    </div>
+
+    <h2>Everything in the docs</h2>
+    <div class="docs-groups">
+      {groups.map((g) => (
+        <div class="docs-groupcard">
+          <span class="docs-groupcard-name">{g.label}</span>
+          {g.pages.map((p) => (
+            <a href={docsHref(p.id)}><span>{p.title}</span><span>{p.description}</span></a>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+</DocsLayout>

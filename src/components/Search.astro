@@ -1,0 +1,92 @@
+---
+// Search over the docs: Pagefind's index, made at build time from every
+// docs page (`pagefind --site dist` in npm run build) and read in the
+// visitor's browser alone; nothing is sent anywhere. Opened by the bar's
+// Search or Cmd K (Ctrl K), closed by Escape.
+---
+
+<dialog class="search" aria-label="Search the docs">
+  <div class="search-field">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+    <input type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false" />
+    <kbd>Esc</kbd>
+  </div>
+  <ul class="search-results" role="list"></ul>
+  <p class="search-empty" hidden></p>
+</dialog>
+
+<script>
+  type Hit = { url: string; excerpt: string; meta: { title?: string } };
+  type Pagefind = { search: (q: string) => Promise<{ results: { data: () => Promise<Hit> }[] }> };
+
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.search')!;
+  const input = dialog.querySelector('input')!;
+  const list = dialog.querySelector('.search-results')!;
+  const empty = dialog.querySelector<HTMLElement>('.search-empty')!;
+  let pagefind: Promise<Pagefind | null> | null = null;
+  let asked = 0;
+
+  function load(): Promise<Pagefind | null> {
+    // The index exists only in a built site, beside the pages.
+    const at = '/pagefind/pagefind.js';
+    pagefind ??= import(/* @vite-ignore */ at).catch(() => null);
+    return pagefind;
+  }
+
+  function open() {
+    if (!dialog.open) dialog.showModal();
+    input.select();
+    load();
+  }
+
+  document.querySelectorAll('[data-search-open]').forEach((b) => b.addEventListener('click', open));
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      open();
+    }
+  });
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+
+  input.addEventListener('input', async () => {
+    const q = input.value.trim();
+    const mine = ++asked;
+    if (!q) {
+      list.replaceChildren();
+      empty.hidden = true;
+      return;
+    }
+    const pf = await load();
+    if (mine !== asked) return;
+    if (!pf) {
+      list.replaceChildren();
+      empty.textContent = 'Search works on the built site';
+      empty.hidden = false;
+      return;
+    }
+    const found = await pf.search(q);
+    const hits = await Promise.all(found.results.slice(0, 8).map((r) => r.data()));
+    if (mine !== asked) return;
+    list.replaceChildren(
+      ...hits.map((h) => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = h.url;
+        const title = document.createElement('span');
+        title.className = 'search-title';
+        title.textContent = h.meta.title ?? h.url;
+        const excerpt = document.createElement('span');
+        excerpt.className = 'search-excerpt';
+        // Pagefind's excerpt: the page's own words, the matches in <mark>.
+        excerpt.innerHTML = h.excerpt;
+        a.append(title, excerpt);
+        li.append(a);
+        return li;
+      }),
+    );
+    empty.textContent = 'No results';
+    empty.hidden = hits.length > 0;
+  });
+</script>

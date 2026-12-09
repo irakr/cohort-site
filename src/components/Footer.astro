@@ -1,0 +1,27 @@
+---
+import Mark from './Mark.astro';
+import { docsHome, docsHref } from '../docsNav';
+---
+
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-brand">
+      <a class="brand" href="/"><Mark size={22} /><span>Cohort</span></a>
+      <span class="foot-faint">riglabs.space</span>
+    </div>
+    <div class="foot-col">
+      <span>Product</span>
+      <a href="/">Home</a>
+      <a href="/#get">Download</a>
+    </div>
+    <div class="foot-col">
+      <span>Docs</span>
+      <a href={docsHome}>Overview</a>
+      <a href={docsHref('install')}>Install</a>
+    </div>
+    <div class="foot-col">
+      <span>More</span>
+      <a href="/releases">Releases</a>
+    </div>
+  </div>
+</footer>

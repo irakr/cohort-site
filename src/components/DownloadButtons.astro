@@ -4,9 +4,9 @@
 // public releases API in the visitor's browser and links /download/<file>,
 // which public/_redirects sends to that file of the latest release. Until
 // that answer comes, or where it never does, each button opens the
-// releases page. The visitor's own system, where the browser says it, is
-// drawn in ink.
-const RELEASES = 'https://github.com/irakr/cohort-release/releases/latest';
+// releases page (/releases, public/_redirects). The visitor's own system,
+// where the browser says it, is drawn in ink.
+const RELEASES = '/releases';
 const systems = [
   { id: 'mac', name: 'macOS', note: 'Intel and Apple silicon, macOS 11 or later', file: 'Cohort_{v}_universal.dmg' },
   { id: 'windows', name: 'Windows', note: 'Windows 10 or 11, x64', file: 'Cohort_{v}_x64-setup.exe' },

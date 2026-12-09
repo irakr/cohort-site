@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { docsHome } from '../docsNav';
+---
+
+<Base title="Not found - Cohort" description="This page does not exist.">
+  <main class="lost">
+    <h1>Not found</h1>
+    <div class="lost-acts">
+      <a class="btn btn-ink" href="/">Home</a>
+      <a class="btn" href={docsHome}>Docs</a>
+    </div>
+  </main>
+</Base>

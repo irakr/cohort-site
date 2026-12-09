@@ -1,0 +1,35 @@
+---
+// A picture drawn at a fixed size (a real window's) and scaled down to the
+// width it is given, never up; its box takes the scaled height.
+interface Props {
+  w: number;
+  h: number;
+  label: string;
+}
+const { w, h, label } = Astro.props;
+---
+
+<figure class="fit" role="img" aria-label={label} data-w={w} data-h={h}>
+  <div class="fit-in" aria-hidden="true" style={`width: ${w}px; height: ${h}px`}>
+    <slot />
+  </div>
+</figure>
+
+<script>
+  const fit = (fig: HTMLElement) => {
+    const w = Number(fig.dataset.w), h = Number(fig.dataset.h);
+    const k = Math.min(1, fig.clientWidth / w);
+    (fig.firstElementChild as HTMLElement).style.transform = `scale(${k})`;
+    fig.style.height = `${h * k}px`;
+  };
+  const seen = new ResizeObserver((all) => all.forEach((e) => fit(e.target as HTMLElement)));
+  document.querySelectorAll<HTMLElement>('figure.fit').forEach((f) => {
+    fit(f);
+    seen.observe(f);
+  });
+</script>
+
+<style is:global>
+  figure.fit { margin: 0; overflow: hidden; border-radius: 14px; }
+  .fit-in { transform-origin: 0 0; }
+</style>

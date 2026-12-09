@@ -1,0 +1,77 @@
+---
+// A machine's Overview: the sources on the rail, what happened there, and
+// how the machine is doing.
+import Shot from './Shot.astro';
+
+const rings = [
+  { name: 'CPU', value: '23%', pct: 23, tone: 'var(--accent)' },
+  { name: 'Memory', value: '91%', pct: 91, tone: 'var(--warn-solid)' },
+  { name: 'Disk', value: '48%', pct: 48, tone: 'var(--accent)' },
+  { name: 'Network', value: '1.2 MB/s', pct: 35, tone: 'var(--accent)' },
+];
+const dash = (pct: number) => `${((2 * Math.PI * 18 * pct) / 100).toFixed(1)} 200`;
+const rows = [
+  { tone: 'var(--log)', what: 'nginx access log', how: 'shared with Release review', when: '10:42' },
+  { tone: 'var(--pdf)', what: 'report.pdf', how: 'opened by Maya, under Safe default', when: '09:15' },
+  { tone: 'var(--folder)', what: 'deploy/', how: 'read by Alex, under Safe default', when: 'Yesterday' },
+];
+---
+
+<Shot label="Cohort showing a machine's Overview: its notifications, recent artifacts and stats">
+  <div class="s-body">
+    <div class="s-rail">
+      <div class="s-rail-head"><span class="s-mark"></span>Cohort</div>
+      <div class="s-rail-row s-muted">Overview</div>
+      <div class="s-rail-group">Sources</div>
+      <div class="s-rail-row s-chosen"><i class="s-dot s-ok"></i>build-server</div>
+      <div class="s-rail-row s-child">Files</div>
+      <div class="s-rail-row s-child">Stats</div>
+      <div class="s-rail-row s-child">Logs</div>
+      <div class="s-rail-row"><i class="s-dot s-ok"></i>Laptop</div>
+      <div class="s-rail-row"><i class="s-dot"></i>Google Drive</div>
+      <div class="s-rail-group">Collaborations</div>
+      <div class="s-rail-row">Release review</div>
+      <div class="s-rail-row">Support: Acme</div>
+    </div>
+    <div class="s-main">
+      <div class="s-top">
+        <i class="s-dot s-ok"></i><b>build-server</b><span class="s-faint">/ Overview</span>
+        <span class="s-grow"></span>
+        <span class="s-search">Search</span>
+        <span class="s-ink">New artifact</span>
+      </div>
+      <div class="s-split">
+        <div class="s-pane">
+          <div class="s-h"><b>Notifications</b><span class="s-accent">2 new</span></div>
+          <div class="s-small">Now</div>
+          <div class="s-line"><i class="s-dot s-warn"></i><b>Memory above 90%</b><span class="s-muted">peak 94%</span><span class="s-grow"></span><span class="s-faint">4 min</span></div>
+          <div class="s-small">Today</div>
+          {rows.map((r) => (
+            <div class="s-line"><i class="s-sq" style={`background:${r.tone}`}></i><b>{r.what}</b><span class="s-muted">{r.how}</span><span class="s-grow"></span><span class="s-faint">{r.when}</span></div>
+          ))}
+          <div class="s-h s-gap"><b>Recent artifacts</b></div>
+          <div class="s-tiles">
+            <span class="s-tile">app.log<small>Log, live</small></span>
+            <span class="s-tile">report.pdf<small>File</small></span>
+            <span class="s-tile">Terminal<small>Screen</small></span>
+          </div>
+        </div>
+        <div class="s-side">
+          <b>System Info</b>
+          <div class="s-kv"><span>System</span><span>Debian 12</span></div>
+          <div class="s-kv"><span>CPU</span><span>8 cores, x86_64</span></div>
+          <div class="s-kv s-rule"><span>Uptime</span><span>3 days</span></div>
+          <b>Stats</b>
+          <div class="s-rings">
+            {rings.map((r) => (
+              <div class="s-ring">
+                <svg width="46" height="46" viewBox="0 0 46 46"><circle cx="23" cy="23" r="18" fill="none" stroke="var(--line)" stroke-width="5"></circle><circle cx="23" cy="23" r="18" fill="none" stroke={r.tone} stroke-width="5" stroke-linecap="round" stroke-dasharray={dash(r.pct)} transform="rotate(-90 23 23)"></circle></svg>
+                <b>{r.value}</b><small>{r.name}</small>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</Shot>

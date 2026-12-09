@@ -1,0 +1,17 @@
+---
+// Cohort's mark, Orbit: white around a cobalt centre on a graphite tile,
+// the same in both palettes, as the app draws it.
+interface Props {
+  size?: number;
+}
+const { size = 26 } = Astro.props;
+---
+
+<svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+  <rect width="24" height="24" rx="6" fill="#222327"></rect>
+  <circle cx="12" cy="12" r="6" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.2"></circle>
+  <circle cx="12" cy="12" r="2.6" fill="#4c8dff"></circle>
+  <circle cx="12" cy="6" r="1.6" fill="#fff"></circle>
+  <circle cx="17.2" cy="15" r="1.6" fill="#fff"></circle>
+  <circle cx="6.8" cy="15" r="1.6" fill="#fff"></circle>
+</svg>

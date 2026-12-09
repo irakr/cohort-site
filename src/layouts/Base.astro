@@ -1,0 +1,43 @@
+---
+// Every page's frame: its head, light or dark set before the first paint
+// (the visitor's choice, else their system's), the bar, the footer and
+// search.
+import '@fontsource-variable/inter/opsz.css';
+import '../styles/site.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Search from '../components/Search.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  docs?: boolean;
+}
+const { title, description, docs = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <script is:inline>
+      document.documentElement.dataset.theme =
+        localStorage.getItem('cohort-theme') ||
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    </script>
+  </head>
+  <body>
+    <Header docs={docs} />
+    <slot />
+    <Footer />
+    <Search />
+  </body>
+</html>

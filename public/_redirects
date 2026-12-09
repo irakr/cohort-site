@@ -4,3 +4,8 @@
 /install.sh   https://github.com/irakr/cohort-release/releases/latest/download/install.sh   302
 /install.ps1  https://github.com/irakr/cohort-release/releases/latest/download/install.ps1  302
 /download/*   https://github.com/irakr/cohort-release/releases/latest/download/:splat       302
+/releases     https://github.com/irakr/cohort-release/releases/latest                    302
+
+# The docs moved under /docs/ on 9 December 2026.
+/install      /docs/install/                                                              301
+/install/     /docs/install/                                                              301
