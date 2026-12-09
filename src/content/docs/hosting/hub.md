@@ -140,7 +140,7 @@ tar -xzf cohort-hub_<version>_linux-x86_64.tar.gz
 
 The tarball carries two binaries: `cohort-hub`, the hub, and
 `cohort-agent-pool`, the agent pool ([section 8](#8-cohort-agents-the-agent-pool)),
-with the setup script and this guide. Install the binaries where the
+with the setup script and a `README.txt`. Install the binaries where the
 services will run them, one directory per version so an upgrade is a link
 change:
 
