@@ -1,6 +1,6 @@
 ---
 // Every docs page, from its file in src/content/docs, at /docs/<its name>/:
-// its group, title and description, its words, and Previous and Next in the
+// its title and description, its words, and Previous and Next in the
 // sidebar's order. Only the article is indexed for search.
 import { getCollection, render } from 'astro:content';
 import DocsLayout from '../../layouts/DocsLayout.astro';
@@ -15,7 +15,7 @@ const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 
 const titles = new Map((await getCollection('docs')).map((d) => [d.id, d.data.title]));
-const order = docsNav.flatMap((g) => g.pages.filter((p) => titles.has(p)).map((p) => ({ id: p, title: titles.get(p)!, group: g.label })));
+const order = docsNav.flatMap((g) => g.pages.filter((p) => titles.has(p)).map((p) => ({ id: p, title: titles.get(p)! })));
 const at = order.findIndex((p) => p.id === entry.id);
 const prev = at > 0 ? order[at - 1] : null;
 const next = at >= 0 && at < order.length - 1 ? order[at + 1] : null;
@@ -23,7 +23,6 @@ const next = at >= 0 && at < order.length - 1 ? order[at + 1] : null;
 
 <DocsLayout title={`${entry.data.title} - Cohort docs`} description={entry.data.description} current={entry.id} headings={headings}>
   <article class="prose" data-pagefind-body>
-    {at >= 0 && <div class="docs-kicker">{order[at].group}</div>}
     <h1 data-pagefind-meta="title">{entry.data.title}</h1>
     <p class="lede">{entry.data.description}</p>
     <Content />

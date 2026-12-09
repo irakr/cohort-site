@@ -1,0 +1,10 @@
+---
+// Light or dark before the first paint: the visitor's choice, kept in this
+// browser, else their system's. Every page's head carries it.
+---
+
+<script is:inline>
+  document.documentElement.dataset.theme =
+    localStorage.getItem('cohort-theme') ||
+    (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+</script>

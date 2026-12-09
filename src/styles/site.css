@@ -27,6 +27,7 @@
   --pop-rim: inset 0 1px 0 #ffffff, inset 0 0 0 1px rgba(255, 255, 255, 0.5), 0 0 0 0.5px rgba(20, 30, 25, 0.12);
   --pop-shadow: 0 22px 50px -14px rgba(20, 30, 25, 0.3), 0 2px 6px rgba(20, 30, 25, 0.06);
   --scrim: rgba(20, 30, 25, 0.16);
+  --thumb: rgba(20, 30, 25, 0.28);
   --shot-shadow: 0 40px 90px -30px rgba(20, 30, 25, 0.35);
   --rail: #ebf2ed;
   --ok: #218358;
@@ -67,6 +68,7 @@
   --pop-rim: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.6);
   --pop-shadow: 0 24px 56px -14px rgba(0, 0, 0, 0.8);
   --scrim: rgba(0, 0, 0, 0.4);
+  --thumb: rgba(255, 255, 255, 0.28);
   --shot-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.9);
   --rail: #0b0b0c;
   --ok: #3dd68c;
@@ -106,6 +108,15 @@ a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 code, kbd, pre { font-family: var(--mono); }
+
+/* Scrollbars: thin and rounded, unseen until their part scrolls
+   (components/ScrollBars.astro marks it .scrolling). */
+* { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+html.scrolling, .scrolling { scrollbar-color: var(--thumb) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 999px; background: transparent; background-clip: padding-box; }
+.scrolling::-webkit-scrollbar-thumb { background-color: var(--thumb); }
 .wrap { max-width: 1200px; margin-inline: auto; padding-inline: 32px; }
 .grow { flex: 1; }
 .muted { color: var(--muted); }
@@ -179,8 +190,6 @@ kbd {
   border-bottom: 1px solid var(--line);
 }
 .bar-in {
-  max-width: 1440px;
-  margin-inline: auto;
   height: var(--bar-h);
   padding-inline: 24px;
   display: flex;
@@ -190,12 +199,10 @@ kbd {
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 600; font-size: 16px; }
 .brand:hover { text-decoration: none; }
 .brand-sub { color: var(--faint); font-weight: 500; }
-.bar-nav { display: flex; gap: 22px; font-size: 14px; }
-.bar-nav a { color: var(--muted); }
-.bar-nav a[aria-current='page'] { color: var(--text); font-weight: 500; }
 .bar-gap { flex: 1; }
 .bar .btn-sm { flex: none; }
 .search-open {
+  flex: none;
   display: flex; align-items: center; gap: 8px;
   height: 36px; width: 220px; padding: 0 8px 0 12px;
   border: none; border-radius: 999px;
@@ -206,9 +213,15 @@ kbd {
 .search-word { flex: 1; text-align: left; }
 @media (max-width: 56rem) {
   .bar-in { gap: 12px; padding-inline: 16px; }
-  .bar-nav { display: none; }
   .search-open { width: 36px; padding: 0; justify-content: center; }
   .search-open .search-word, .search-open kbd { display: none; }
+}
+@media (max-width: 30rem) { .brand-sub { display: none; } }
+/* The smallest phones: the bar's Download makes room (Download is on the
+   product page and in the footer). */
+@media (max-width: 23rem) {
+  .bar-in { gap: 8px; padding-inline: 12px; }
+  .bar .btn-sm { display: none; }
 }
 
 /* The footer. */
@@ -346,7 +359,7 @@ a.download.own, a.download.own:hover { background: var(--ink); color: var(--on-i
 a.download.own .download-note { color: inherit; opacity: 0.72; }
 
 /* Docs. */
-.docs { max-width: 1440px; margin-inline: auto; display: flex; flex-wrap: wrap; }
+.docs { display: flex; flex-wrap: wrap; }
 .docs-menu { flex: 1 1 260px; max-width: 280px; }
 .docs-menu > summary { display: none; }
 .docs-nav {
@@ -369,19 +382,28 @@ a.download.own .download-note { color: inherit; opacity: 0.72; }
 .toc a.here { border-left-color: var(--text); color: var(--text); font-weight: 500; }
 .toc a:hover { color: var(--text); text-decoration: none; }
 @media (max-width: 72rem) { .toc { display: none; } }
+.rail-open { display: none; }
+.docs-scrim[hidden] { display: none; }
 @media (max-width: 56rem) {
+  .rail-open { display: inline-flex; flex: none; }
   .docs { display: block; }
-  .docs-menu { max-width: none; flex: none; border-bottom: 1px solid var(--line); }
-  .docs-menu > summary { display: flex; align-items: center; gap: 8px; padding: 12px 20px; cursor: pointer; font-weight: 500; list-style: none; }
-  .docs-menu > summary::-webkit-details-marker { display: none; }
-  .docs-menu > summary::after { content: ''; width: 7px; height: 7px; margin-left: 4px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); }
-  .docs-menu[open] > summary::after { transform: rotate(225deg) translateY(-1px); }
-  .docs-nav { position: static; max-height: none; padding: 0 12px 16px; }
+  .docs-menu {
+    position: fixed; z-index: 19; top: var(--bar-h); bottom: 0; left: 0;
+    width: min(300px, 86vw); max-width: none;
+    background: var(--bg);
+    box-shadow: var(--pop-shadow);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s 0.25s;
+  }
+  .docs.rail-shown .docs-menu { transform: none; visibility: visible; transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .docs-nav { position: static; max-height: 100%; height: 100%; padding: 20px 12px 32px; }
+  .docs-scrim { position: fixed; z-index: 18; inset: var(--bar-h) 0 0 0; background: var(--scrim); }
   .docs-main { padding: 28px 20px 64px; }
 }
 
 /* The docs' Overview (/docs/). */
-.docs-home { flex: 1; min-width: 0; max-width: 1040px; }
+.docs-home { flex: 1; min-width: 0; max-width: 1040px; margin-inline: auto; }
 .docs-home h1 { margin: 0; font-size: 40px; line-height: 1.15; letter-spacing: -0.03em; font-weight: 700; }
 .docs-home .lede { margin: 14px 0 0; max-width: 640px; font-size: 18px; color: var(--muted); }
 .docs-home h2 { margin: 44px 0 0; font-size: 15px; font-weight: 600; color: var(--muted); }
@@ -399,11 +421,14 @@ a.download.own .download-note { color: inherit; opacity: 0.72; }
 .docs-groupcard a span:first-child { font-weight: 500; }
 .docs-groupcard a span:last-child { font-size: 13.5px; color: var(--muted); }
 
-/* Reading: a docs page's words. */
-.prose { flex: 999 1 480px; min-width: 0; max-width: 720px; font-size: 16px; line-height: 1.7; }
-.docs-kicker { font-size: 13px; color: var(--faint); }
-.prose h1 { margin: 6px 0 0; font-size: 40px; line-height: 1.15; letter-spacing: -0.03em; font-weight: 700; }
-.prose .lede { margin: 14px 0 0; font-size: 18px; color: var(--muted); }
+/* Reading: a docs page's words. The page grows with the window,
+   smoothly: the words from 16 to 18 px, their column with them (46 of
+   the words' size, the same characters to a line, one edge for all), and the column for code, tables and
+   pictures from the words' width up to 1040 px, centred on the words. */
+.prose { flex: 999 1 480px; min-width: 0; max-width: clamp(720px, 52vw, 1040px); margin-inline: auto; font-size: clamp(16px, 0.22vw + 13.2px, 18px); line-height: 1.7; }
+.prose > :not(.code, pre, table, figure.fit) { max-width: clamp(736px, 10.12vw + 607.2px, 828px); margin-inline: auto; }
+.prose h1 { margin: 0; font-size: 40px; line-height: 1.15; letter-spacing: -0.03em; font-weight: 700; }
+.prose .lede { margin: 14px 0 0; font-size: 1.125em; color: var(--muted); }
 .prose h2 { margin: 56px 0 0; font-size: 24px; line-height: 1.3; letter-spacing: -0.02em; font-weight: 600; }
 .prose h3 { margin: 36px 0 0; font-size: 18px; font-weight: 600; }
 .prose p, .prose ul, .prose ol { margin: 14px 0 0; }

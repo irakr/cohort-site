@@ -14,6 +14,11 @@ import FilesShot from '../components/shots/FilesShot.astro';
 import LogsShot from '../components/shots/LogsShot.astro';
 import EventsShot from '../components/shots/EventsShot.astro';
 import DownloadButtons from '../components/DownloadButtons.astro';
+import Mark from '../components/Mark.astro';
+import MenuIcon from '../components/MenuIcon.astro';
+import ThemeInit from '../components/ThemeInit.astro';
+import ScrollBars from '../components/ScrollBars.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 import Book from '../components/icons/Book.astro';
 import Out from '../components/icons/Out.astro';
 import { docsHome, docsHref } from '../docsNav';
@@ -76,17 +81,25 @@ const cards = [
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:title" content="Cohort - every machine, from anywhere, shared safely" />
     <meta property="og:description" content="Open a server's files from your laptop, follow its logs, watch its health, and share any of it safely." />
+    <ThemeInit />
   </head>
   <body>
     <div class="landing">
       <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
 
       <a class="landing-brand" href="#hero">
-        <span class="tile glass"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1"></circle><circle cx="12" cy="12" r="3.3" fill="#fff"></circle><circle cx="12" cy="4" r="1.9" fill="#fff"></circle><circle cx="18.9" cy="16" r="1.9" fill="#fff"></circle><circle cx="5.1" cy="16" r="1.9" fill="#fff"></circle></svg></span>
+        <Mark size={34} />
         <b class="display">Cohort</b>
       </a>
 
-      <nav class="sections" aria-label="Sections">
+      <div class="landing-tools">
+        <button class="landing-icon glass sections-open" type="button" data-sections-toggle aria-controls="sections" aria-expanded="false" aria-label="Sections">
+          <MenuIcon />
+        </button>
+        <ThemeToggle class="landing-icon glass" />
+      </div>
+
+      <nav class="sections" id="sections" aria-label="Sections">
         {sections.map(([id, name], i) => <a href={`#${id}`} data-section={id} aria-current={i === 0 ? 'true' : 'false'}>{name}</a>)}
         <a class="doclink" href={docsHome}><Book />Docs<Out /></a>
       </nav>
@@ -130,7 +143,7 @@ const cards = [
                 {devices.map(([t, l, y], i) => <div class="node glass from-left" style={`left: 0; top: ${y}px; transition-delay: ${0.3 + i * 0.15}s`}><b>{t}</b><span>{l}</span></div>)}
                 {sources.map(([t, l, y], i) => <div class="node glass from-right" style={`left: 470px; top: ${y}px; transition-delay: ${1.1 + i * 0.15}s`}><b>{t}</b><span>{l}</span></div>)}
                 <div class="core glass">
-                  <svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1"></circle><circle cx="12" cy="12" r="3.3" fill="#fff"></circle><circle cx="12" cy="4" r="1.9" fill="#fff"></circle><circle cx="18.9" cy="16" r="1.9" fill="#fff"></circle><circle cx="5.1" cy="16" r="1.9" fill="#fff"></circle></svg>
+                  <Mark size={46} />
                   <b>One realm</b>
                 </div>
               </div>
@@ -258,7 +271,7 @@ const cards = [
           </div>
           <div class="agentwin glass" role="img" aria-label="An agent asks for a log, is given it for a day under a mask, asks the log a question and answers">
             <div class="agentwin-top">
-              <span class="tile glass"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"></rect><path d="M12 4v4M9 13h.01M15 13h.01"></path></svg></span>
+              <span class="tile glass"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"></rect><path d="M12 4v4M9 13h.01M15 13h.01"></path></svg></span>
               <div style="flex: 1"><b>Release helper</b><div class="dim" style="font-size: 12px">Cohort agent</div></div>
               <span class="soft" style="font-size: 12px" data-values="0:ready,0.06:working,0.27:waiting for you,0.34:working,0.97:ready">ready</span>
             </div>
@@ -286,7 +299,7 @@ const cards = [
         <div class="cards">
           {cards.map(([t, l, d], i) => (
             <div class="card glass" style={`transition-delay: ${i * 0.12}s`}>
-              <span class="tile glass"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={d}></path></svg></span>
+              <span class="tile glass"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={d}></path></svg></span>
               <div><b>{t}</b><p>{l}</p></div>
             </div>
           ))}
@@ -373,6 +386,20 @@ const cards = [
       }), { rootMargin: '-50% 0px -50% 0px' });
       links.forEach((a) => { const s = document.getElementById(a.dataset.section!); if (s) where.observe(s); });
 
+      // On a narrow screen the sections open from the three lines at the top
+      // right, and close on a pick, a click elsewhere or Escape.
+      const list = document.getElementById('sections')!;
+      const opener = document.querySelector<HTMLButtonElement>('[data-sections-toggle]')!;
+      const shown = (open: boolean) => {
+        list.classList.toggle('open', open);
+        opener.setAttribute('aria-expanded', String(open));
+      };
+      opener.addEventListener('click', (e) => { e.stopPropagation(); shown(!list.classList.contains('open')); });
+      list.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) shown(false); });
+      document.addEventListener('click', (e) => { if (!list.contains(e.target as Node)) shown(false); });
+      addEventListener('keydown', (e) => { if (e.key === 'Escape') shown(false); });
+      matchMedia('(min-width: 64.01rem)').addEventListener('change', () => shown(false));
+
       // Copy the install line.
       document.querySelectorAll<HTMLButtonElement>('.installline button').forEach((b) =>
         b.addEventListener('click', async () => {
@@ -382,5 +409,6 @@ const cards = [
         }),
       );
     </script>
+    <ScrollBars />
   </body>
 </html>

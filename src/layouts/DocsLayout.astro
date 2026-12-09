@@ -24,8 +24,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
 <Base title={title} description={description} docs>
   <div class="docs">
-    <details class="docs-menu" open>
-      <summary>Menu</summary>
+    <div class="docs-menu" id="docs-rail">
       <nav class="docs-nav" aria-label="Docs">
         <div class="docs-group">
           <a href={docsHome} aria-current={current === 'overview' ? 'page' : undefined}>Overview</a>
@@ -39,7 +38,8 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
           </div>
         ))}
       </nav>
-    </details>
+    </div>
+    <div class="docs-scrim" data-rail-close hidden></div>
 
     <main class="docs-main">
       <slot />
@@ -56,10 +56,21 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 </Base>
 
 <script>
-  // The sidebar stands open on a wide page; on a narrow one it is a Menu
-  // that starts closed.
-  const menu = document.querySelector<HTMLDetailsElement>('.docs-menu');
-  if (menu && matchMedia('(max-width: 56rem)').matches) menu.open = false;
+  // The chapters stand beside the page on a wide screen; on a narrow one
+  // they slide in from the left, opened and closed by the three lines in
+  // the bar, the scrim or Escape.
+  const docs = document.querySelector<HTMLElement>('.docs');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-rail-toggle]');
+  const scrim = document.querySelector<HTMLElement>('[data-rail-close]');
+  const rail = (open: boolean) => {
+    docs?.classList.toggle('rail-shown', open);
+    toggle?.setAttribute('aria-expanded', String(open));
+    if (scrim) scrim.hidden = !open;
+  };
+  toggle?.addEventListener('click', () => rail(!docs?.classList.contains('rail-shown')));
+  scrim?.addEventListener('click', () => rail(false));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') rail(false); });
+  matchMedia('(min-width: 56.01rem)').addEventListener('change', () => rail(false));
 
   // Copy on every code box, on its first line.
   document.querySelectorAll<HTMLPreElement>('.prose pre').forEach((pre) => {

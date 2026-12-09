@@ -1,0 +1,19 @@
+---
+// Scrollbars show only while their part scrolls: whatever scrolls is
+// marked .scrolling, and a moment after it stops the mark goes
+// (site.css draws them). Every page carries it.
+---
+
+<script>
+  const quiet = new WeakMap<Element, number>();
+  document.addEventListener(
+    'scroll',
+    (e) => {
+      const el = e.target instanceof Element ? e.target : document.documentElement;
+      el.classList.add('scrolling');
+      clearTimeout(quiet.get(el));
+      quiet.set(el, window.setTimeout(() => el.classList.remove('scrolling'), 900));
+    },
+    { capture: true, passive: true },
+  );
+</script>
