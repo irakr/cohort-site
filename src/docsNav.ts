@@ -6,7 +6,7 @@
 // page's foot follow this order.
 export const docsNav: { label: string; pages: string[] }[] = [
   { label: 'Get started', pages: ['install', 'sign-in'] },
-  { label: 'Your realm', pages: ['sources', 'files', 'logs', 'events', 'windows', 'labels'] },
+  { label: 'Your realm', pages: ['sources', 'files', 'logs', 'events', 'screens', 'labels'] },
   { label: 'Sharing', pages: ['collaborations', 'masks'] },
   { label: 'AI agents', pages: ['agents', 'cohort-ai', 'agents/mcp'] },
   { label: 'Command line', pages: ['cli', 'cli/serve', 'cli/commands'] },

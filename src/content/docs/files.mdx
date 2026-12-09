@@ -1,0 +1,138 @@
+---
+title: Files
+description: Browse a source's files, open one beside the list, make artifacts with New artifact, and find what you used again.
+---
+
+import FilesShot from '../../components/shots/FilesShot.astro';
+
+Every source has a **Files** page: a machine's disk, a Google Drive
+account, or in the web app your Uploads. You browse it live, as it is now.
+A file you open, share, label or give to an agent becomes an artifact: one
+thing of yours that Cohort follows, whatever its name or folder later.
+
+<FilesShot />
+
+## Browse
+
+Open **Files** under a source in the sidebar.
+
+- **Home** and **Top** (a Google Drive's **My Drive** and **Shared with
+  me**), **Up** and **Refresh**. Click the folder's name to see its full
+  path.
+- The kinds of file as chips: **All**, **Documents**, **Images**,
+  **Folders**, **Archives**, each with how many.
+- **List** or **Grid**. The list has **Name**, **Kind**, **Size**,
+  **Modified**, **Shared** and **Labels**; drag a column's edge in its
+  header to resize it, click a heading to sort.
+- **Show hidden files** shows files whose names start with a dot.
+- The search on the bar filters the folder in view.
+
+**Shared** shows who an artifact is shared with: their faces, the
+collaboration's glyph, or a lock where it is yours alone. The folder in
+view stays up to date as files change.
+
+Tick entries by their boxes to act on them together from the foot of the
+list: **Labels**, the agent button, or **Share**.
+
+## Open a file
+
+Click a file to open it beside the list. Its bar has:
+
+- The agent button: give one of your agents access to it and instruct it
+  (see [Agents](/docs/agents/)).
+- **Info**: where it is shared and with whom, its labels, and its history
+  (renamed, moved, replaced).
+- **Labels**: see [Labels](/docs/labels/).
+- **Share**: share it in a collaboration (see
+  [Collaborations](/docs/collaborations/)).
+- **Hide the files** shows the file across the whole page; **Show the
+  files** brings the list back.
+- **Close**.
+
+What you open is shown whole: it is yours. Masks only change what others
+receive (see [Masks](/docs/masks/)). A video or a sound plays. Most other
+files that are not text, a PDF or an image are shown by their name, size
+and kind, with **Download**.
+
+## New artifact
+
+**New artifact**, on the Overview and on every source's bar, makes
+something of yours without sharing it:
+
+1. Choose the source (your machines, your Google Drive accounts, Uploads
+   in the web app).
+2. Choose what to make. On a machine: **Files**, **Folders**, **Logs**,
+   **Traffic**, **Screens**, **Media**, **Programs** or **Events**.
+3. Pick or set it up, then **Create**.
+
+It opens where it lives. Logs and traffic are on [Logs](/docs/logs/),
+events on [Events](/docs/events/), windows on [Screens](/docs/screens/).
+
+## What Cohort tracks
+
+Cohort never scans or indexes your disk. A folder is listed when you open
+it, and a search uses your system's own search (Spotlight, Windows Search,
+`locate`) before looking through folders itself.
+
+Only what you touch is tracked: what you open, share, label, give to an
+agent, ask for or comment on. Cohort follows each one through renames,
+moves and safe saves. Something you added with **New artifact**, or that
+carries a label, stays until you remove it. Anything else you only touched
+is let go after 90 days unused, if nothing is shared or waiting on it.
+
+## Drop and paste
+
+Drop files or folders on the Cohort window, or paste them anywhere but a
+text field (Cmd+V or Ctrl+V):
+
+- **Outside a collaboration**, each becomes an artifact and opens in its
+  source's Files.
+- **Inside an open collaboration**, it is shared with everyone there:
+  **Add to** the collaboration asks for how long, then **Share**.
+- **In the web app**, files are uploaded to your Uploads once you say yes
+  to **Upload ...?**.
+- **A file kept out by name** (a key, a secret, build output, a hidden
+  file) asks first, for example **Add .env?**.
+- **A Google Drive link** opens that file from the Drive account that reads
+  it. With none connected, its row offers **Connect Google Drive**.
+
+A screenshot pasted is saved with a name like
+`image-20261108-214512.png`.
+
+## Recently opened and the artifacts list
+
+Your Overview lists **Recently opened**: the eight you opened last, and
+**Show all** for up to twenty. Each opens on its own page in its source.
+
+A label's page, from the sidebar's **Labels** or the Overview's **Your
+labels**, is the list of your artifacts. Filter it by **Name**, **Label**
+(**Any label** shows them all), **Kind**, **Source** and **Shared**. A
+row's **...** has **Show in** its source, and **Remove**.
+
+**Remove** takes an artifact out of your artifacts: its shares, agents'
+access and labels end. The file itself stays where it is.
+
+## When a file changed behind Cohort's back
+
+Cohort marks an artifact whose file changed outside it, in its source's
+Files and in your artifacts list:
+
+- **A light yellow mark**: renamed, moved to another folder, or now another
+  format. Point at it to read what happened; click it to clear it. It goes
+  by itself after 48 hours or once you open the file.
+- **An amber mark, Type changed**: the file is now another kind (a text
+  became an image, say). Until you look, nobody but you is served it. Open
+  it and choose **Acknowledge**: its shares stand and every mask on it
+  becomes that kind's Safe default.
+- **A missing file**: its file is gone. **Delete** in the list's **...**
+  deletes the record. If another file was moved over it, its mark says
+  **Replaced by** that file, and clicking the mark deletes the record too.
+
+## Uploads in the web app
+
+The web app cannot read your disk, so what you share from it is uploaded
+and kept by Cohort, encrypted, for 30 days from the upload. The share lasts
+longer than the copy: when someone opens it after the copy is gone, the
+Overview's **Upload again** asks you for the file. **Uploads**, under
+Sources, lists what is kept, with its size and when its copy goes, and
+deletes it.

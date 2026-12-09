@@ -1,0 +1,245 @@
+---
+title: Logs and traffic
+description: Read a machine's logs and network traffic live or back in time, find what matters, be told when a line matches, and share them masked line by line.
+---
+
+import LogsShot from '../../components/shots/LogsShot.astro';
+
+A log or a traffic capture is an artifact like a file, with one
+difference: it can be live. Its machine reads the source as it is written,
+and you read the lines in Cohort's reader a second later.
+
+- **Logs**: a system log, a service's or an app's log, any log file, or
+  the output of a command.
+- **Traffic**: network packets on an interface, decoded by `tshark`, or a
+  packet capture file you already have.
+
+Each machine of yours has a **Logs** page and a **Traffic** page, in the
+menu beside its name and under it on the sidebar. They list every log or
+traffic artifact of yours on that machine, shared or not.
+
+<LogsShot />
+
+## Make a log or a traffic capture
+
+1. Click **New artifact** (on the Overview, or on a machine's page).
+2. Choose the machine, then **Logs** or **Traffic**.
+3. Pick a template, one of your saved configurations under **Yours**, or
+   **Create your own**.
+4. Fill in its setup, click **Test** to see its first lines, then
+   **Create**.
+
+What you make is yours alone until you share it. It opens on the
+machine's Logs or Traffic page.
+
+### Templates
+
+Cohort's templates read what each system already has, in three groups:
+
+- **System**: System log, Kernel log, Security log.
+- **Services**: A service's log, An app's log, Event Log channel (Windows).
+- **Apps**: Web server log, PostgreSQL log.
+
+Traffic has **Packet capture**: the packets on one interface, with an
+optional capture filter.
+
+Each card shows the systems it runs on. A template this machine cannot
+read yet carries a mark: click it to see what it needs (an administrator,
+a group such as `wireshark`, a file it may not read) and Cohort's guide to
+fixing it. Every log template asks for the lowest level to read, so you
+can start from warnings and up.
+
+A template's line is shown under its fields. **Customize** turns it into a
+file or a command of your own, starting from that line.
+
+### A file, read as it is written
+
+**Create your own**, then **File**: type a path, or pick one of the log
+files Cohort found on that machine (newest first). Under **Advanced**,
+**Earlier lines** sets how many lines from before you start are read
+first. Cohort follows the file through rotation and truncation.
+
+### A command
+
+**Create your own**, then **Command**: any command whose output you want
+to read, for example `tail -f /var/log/nginx/access.log` or
+`kubectl logs -f deploy/api`.
+
+- The command box colours the line as you type and suggests what may come
+  next. Tab or a click takes a suggestion.
+- Cohort checks every command you write. Only commands that read are
+  allowed: a shell or interpreter given code, a program that changes the
+  system, or an option that writes or deletes is refused, with why, under
+  the box.
+- It runs in a sandbox: it may write only in a scratch folder of its own.
+  On Linux that is Landlock and seccomp, on macOS the system's sandbox,
+  on Windows a low-integrity process. Where no sandbox is available, the
+  command is refused before it runs.
+- Some programs need an option to keep reading (`-f`, `--follow`). Cohort
+  adds it and shows it faintly after your line. **Advanced**, **Added by
+  Cohort**, **Edit** changes it.
+- **Advanced** also has **Working folder**, **When it ends** (**Stop**,
+  or **Start again** after some seconds) and **Environment** (variables
+  whose values never leave the machine).
+
+Nothing is made from a line the machine has not checked yet. Where Cohort
+AI is available, the sparkle button turns words into a command line: see
+[Cohort AI](/docs/cohort-ai/).
+
+### Output filters, format and name
+
+- **Output filters** keep or drop lines as they are read, on the machine:
+  **Contains**, **Not containing**, **Matches** (a pattern) and **Level**.
+- **Artifact**: its **Name**, its **Format** (**Auto**, **Log**,
+  **JSON lines**, **Packets**, **Plain**) and a **Description**.
+
+### Test
+
+**Test** reads the first lines on that machine and shows them in the
+dialog, in the format's view. It shares nothing and keeps nothing.
+
+### Saved configurations
+
+Once you change a template's values, a filter or the name, **Save this
+configuration** keeps the setup under a name, listed under **Yours** next
+time. It is sealed in your private store: the hub cannot read it. A saved
+one shows **Saved**, or **Save changes** once you change it, and its
+**...** has **Edit name and description** and **Save as a new
+configuration**. **Delete** is in its card's **...**.
+
+### On another machine of yours
+
+Choose any machine of yours in **New artifact**. Its templates, its log
+files and the check of a command are that machine's own. A command made
+from another device is sent as a request signed by your device, and the
+machine checks it before it runs anything. Test reads there too.
+
+## A log file you already have
+
+A text file whose name ends in `.log`, `.out` or `.err` becomes a log
+when you open or add it: it opens in the reader as it is now, with Find
+and the rest.
+
+To read it live as it grows, turn on **Live** on its row of the Logs page,
+or choose **Follow** in its **...**. **Stop following** reads it as it is
+again. Both ask first, and its shares stand either way.
+
+## Reading
+
+Click a log's name to open it. While nobody is searching back in time,
+the reader follows the newest lines. Scroll up (mouse, arrows, Page Up)
+to stop following; scroll back to the bottom or click **Newest** to
+follow again.
+
+### Find
+
+**Find** holds the whole question as tokens. Click it to list what it can
+take, and type to narrow the list:
+
+- **Time**: Last 15 minutes, Last hour, Last 6 hours, Today, Yesterday,
+  Last 7 days, **Between two times**, or as far back as the log reaches.
+- **Level**, **Source** (or **Protocol** for traffic) and **Kind**, with
+  how many lines of each.
+- Words: **Contains** or **Not containing**. On traffic, a Wireshark
+  display filter such as `tcp.port == 443`.
+
+With a time in Find, the hub asks the question over that span and shows
+the newest 2,000 matches; **Show older** reads further back, and **Stop**
+ends a long search. Backspace takes off the last token.
+
+**Copy as** copies the question as a `cohort query` command or as the
+query itself. **Ask an agent** opens one of your agents with the question
+written.
+
+### Quick filters
+
+The button at the head of Find opens ready-made questions: **Common**
+(Errors and warnings, last hour; Next error; Warnings today; and for
+traffic DNS, Port 443, Large packets), then **Level**, **Source** and
+**Kinds** with their counts. Arrows move, Enter applies one, Escape
+closes. A second click takes it off.
+
+### A line
+
+Click a line to open it beside the others: its fields, its place, and its
+kind (lines alike once numbers, times and ids are set aside) with how
+many there are. From there: **Show around it** (a minute either side),
+**Only this kind**, **Hide this kind**, **Watch for this kind**, **Copy
+line**, **Quote in comments**, and ask an agent about it.
+
+### View
+
+**View** (the sliders on the bar) sets **View as** (the format), **Text
+size**, **Wrap long lines**, **Colour by level** and **Colour text**,
+which colours times, levels, addresses, paths and numbers. **Save**
+writes the lines as shown to a `.log` file, or raw bytes to a `.bin`.
+
+## Watch
+
+**Watch** tells you when a line matches, so you do not have to keep the
+reader open.
+
+1. Click **Watch** on the bar, or **Watch for this kind** on a line.
+2. Under **Watch for**, pick a level, a source, a kind or words.
+3. Under **Tell**, choose **Me** (a notification) or one of your agents
+   (it wakes the agent; say **Why**).
+4. Choose **For**: 1 hour, 6 hours or 1 day, then **Watch**.
+
+A watch tells at most once a minute. You can have five running at once.
+The bell on the bar shows how many watch the log; **About** lists them,
+with **End**.
+
+## How far back it reaches
+
+A question about the past is answered on your machine from the source's
+own history: the system's log store (`log show` on macOS, the journal on
+Linux), a file and its rotated copies, or the Windows Event Log. What
+matches is masked there and only the answer leaves.
+
+A command you wrote and a packet capture have no history of their own.
+For those, or to keep more than the source does, turn on **Keep history**
+on the log's row of the Logs page (or in its **Settings**). The machine
+then keeps what it reads, compressed, up to 256 MB and 7 days per log and
+1 GB in all, and stops while the disk has under 10 GB or 5% free, or the
+machine is saving power. Turning it off asks first and deletes what was
+kept. A span nothing holds is shown as a gap, never filled in.
+
+## Traffic
+
+The **Packet capture** template reads one interface through `tshark`.
+On Linux, install `tshark` and join the `wireshark` group; on macOS and
+Windows, install Wireshark.
+
+A packet capture file you already have (`.pcap`, `.pcapng`, `.cap`, up to
+64 MB) is read as its packets, in the same reader, on the machine that
+holds it. That machine needs `tshark` (or Wireshark) too. It is listed on
+the Traffic page under **Captures**.
+
+### Raw bytes
+
+A packet capture or a followed file can also send its raw bytes. You turn
+them on per share, in the **Mask** panel's **Sends**: **Lines, masked** or
+**Raw bytes**. It asks first, since no mask works on raw bytes. Readers
+see them as hex, and with a copy allowed they **Save** a `.bin` file.
+
+## Sharing
+
+Share a log from its row (the share button) or tick several and click
+**Share** in the bar at the foot. Choose a collaboration, then whom, the
+mask and how long, as for any artifact (see
+[Collaborations](/docs/collaborations/)).
+
+- Every line is masked on your machine before it leaves, under each
+  reader's own mask: **Safe default** to start with, or another such as
+  **Hide secrets** or **Show errors only**. See [Masks](/docs/masks/).
+- Your machine reads the source only while someone reads it (or while it
+  keeps history), and stops 30 seconds after the last reader goes.
+- Readers ask questions and watch under their own mask, never past it.
+- In a collaboration, the log's **Settings** has **Readers may keep a
+  copy** (they get **Save**) and **Keep history**, and lists who read it.
+- Each log has one conversation, docked under the lines.
+
+Your agents read a log you give them access to by asking it questions
+(see [Agents](/docs/agents/)). From a terminal: `cohort new log`,
+`cohort follow`, `cohort query` and `cohort watch` (see
+[Commands](/docs/cli/commands/)).

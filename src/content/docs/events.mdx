@@ -1,0 +1,165 @@
+---
+title: Events and alarms
+description: Have a machine of yours watch itself, its CPU, memory, disks, network, programs and logs, and raise an alarm that stays until you turn it off.
+---
+
+import EventsShot from '../../components/shots/EventsShot.astro';
+
+An event is an artifact that listens on one machine for one condition:
+the CPU busy for ten minutes, a volume filling up, a program that stops,
+a log that says something. When the condition holds, the event raises an
+alarm. The alarm stays until you turn it off, so nothing that happened at
+night is lost by morning.
+
+- The machine judges its own readings, every 10 seconds or as lines come.
+  Nothing listens on a machine unless you made the event there.
+- Each machine has an **Events** page, in the menu beside its name and
+  under it on the sidebar.
+
+<EventsShot />
+
+## The catalog
+
+Conditions come in modules. Cohort's catalog has:
+
+| Module | Conditions |
+|---|---|
+| CPU | CPU busy, CPU saturated, A core stays near 100%, Running hot or throttled |
+| Memory | Memory running low, Little memory available, Swapping heavily |
+| Disk | Volume filling up, Volume low on space, Volume full soon, Disk overloaded |
+| Network | Traffic high or low, Interface down, Errors rising |
+| Apps | A process uses too much CPU, A process uses too much memory, A program stops, A program keeps restarting, A log says something, A program's run fails |
+| Security | Failed sign-ins, Firewall turned off, Disk encryption off |
+| OS | Unexpected restart, Critical system events |
+| Drivers | Kernel or driver errors |
+
+Defaults fit each system: memory pressure as macOS, Linux and Windows
+each report it, not one percentage for all. A condition a system cannot
+read is greyed there, with why. A mark on a card says what it needs, such
+as an administrator or a readable log.
+
+Cohort's catalog is updated on the hub, with no new app needed. An event
+you already made keeps the version it was made from (see
+[Changing an event](#changing-an-event)).
+
+## Make an event
+
+1. Click **New artifact** (on the Overview, or on a machine's page).
+2. Choose the machine, then **Events**.
+3. Pick a module on the left, or search across all of them, then a
+   condition.
+4. Under **Condition**, set its settings: a line and how long, a volume
+   or an interface the machine has, a program by name, a log of yours.
+   Turn on **Turn off by itself** if you want its alarms to clear
+   themselves (below).
+5. Under **Artifact**, give it a **Name** and a **Description** if you
+   like, then **Create**.
+
+The event starts active, shared with nobody, and opens on the machine's
+Events page. You can make one on any machine of yours from any device:
+the request is signed by your device and checked by the machine.
+
+## Your own conditions
+
+When nothing in the catalog fits, click **New condition** (in any module).
+
+- **Reads**: what it reads, from the module's readings, a log's lines, or
+  the answer of a command. A command must only read: it is checked and run
+  in a sandbox, as a log's command is (see
+  [Logs and traffic](/docs/logs/#a-command)).
+- **Holds when**: the rule, such as past a line for some minutes, a line
+  that matches, a count within a window, nothing for a time, or a change.
+- Each setting has a default, and **Asked** says whether it is asked when
+  an event is made from it.
+- **Condition**: its name, level (**Warning** or **Critical**) and words.
+- **Test** reads the machine once and says what it reads now and whether
+  the condition holds now. It keeps nothing.
+
+**Save condition** keeps it under **Yours**, with **Edit** and **Delete**.
+Your conditions are sealed in your private store: the hub cannot read
+them.
+
+## Alarms
+
+An alarm is one time a condition held. It is in one of three states:
+
+| State | Means | Turn off |
+|---|---|---|
+| **Raised** | the condition holds now | not yet ("Still raised") |
+| **Back to normal** | it held, it does not now, and waits for you | yes |
+| **Turned off** | you turned it off | - |
+
+- If the condition holds again while its alarm is back to normal, the
+  same alarm is raised again and its **Times** count goes up. Nothing new
+  is told, so a value going back and forth does not flood you.
+- Each alarm keeps when it started, when it went back to normal, its
+  **Peak** and its message.
+- Something that happens in a moment (a matched line, a failed run, a
+  restart) is raised and back to normal at once, and waits for you to turn
+  it off.
+- **Turn off by itself**, on an event, turns each alarm off as soon as it
+  is back to normal.
+- Only you turn an alarm off, from any device: **Turn off** on the alarm,
+  or **Turn off all** on the event's page for every one back to normal.
+
+### Being told
+
+The first time a warning or critical alarm is raised, you get a
+notification, at most one a minute from one event. Clicking it opens the
+event.
+
+A machine with an alarm not turned off carries a mark on the sidebar:
+filled while one is raised, a ring while all are back to normal. The
+machine's Overview lists them under **Now**, and its **Stats** page shows
+them above the charts.
+
+### A machine's restart
+
+**Unexpected restart** (OS) is judged by the hub. When a machine comes
+back with a new start time and had not said it was leaving, the event
+raises an alarm.
+
+## The Events page
+
+The page lists every event of yours on that machine. Chips narrow it:
+**All**, **Raised**, **Back to normal**, **Active**, **Paused**, and one
+per module.
+
+Each row shows the condition and its module, what it listens for, its
+**Active** switch, the alarm standing with **Turn off**, and the last 24
+hours an hour a cell. Tick rows to act on several from the bar at the
+foot.
+
+Click an event's name for its own page: the last 7 days, every alarm
+(**State**, **Started**, **Back to normal**, **Turned off**, **Times**,
+**Peak**), **Turn off all**, and its **Settings**.
+
+### Pausing
+
+Turn **Active** off to pause an event. It asks first: nothing is heard
+while it is paused. Turn it on again to listen.
+
+### Changing an event
+
+Change its settings, **Turn off by itself**, its name or description in
+**Settings**, then **Save**. A change made from another device shows a
+clock, "Waiting for" its machine, until the machine takes it.
+
+Where Cohort's catalog has a newer version of its condition, the
+**Condition** line offers **Use version N**. Your values carry over where
+the new version still has them.
+
+## Sharing an event
+
+Share an event like any artifact, from its row's share button or the bar
+at the foot: pick a collaboration, then whom and how long (see
+[Collaborations](/docs/collaborations/)).
+
+- Readers see its alarms in the collaboration's **Events** tab, each
+  message under their own mask.
+- Readers never pause it, change it or turn its alarms off.
+
+Your agents can read an event you give them access to (see
+[Agents](/docs/agents/)). From a terminal: `cohort conditions`,
+`cohort new events --condition <id> --set name=value`, `cohort events`,
+`cohort active` and `cohort turn-off` (see [Commands](/docs/cli/commands/)).
