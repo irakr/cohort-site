@@ -3,29 +3,68 @@ title: Install
 description: Install the Cohort app on a computer you use, or the cohort command on a server in one line.
 ---
 
+import DownloadButtons from '../../components/DownloadButtons.astro';
+
 Two ways, by the machine:
 
 - **A computer you use** (macOS, Windows, an Ubuntu desktop): the Cohort
-  app. Download it from the [releases page](https://github.com/irakr/cohort-release/releases/latest),
-  open it and sign in. It keeps running in the menu bar or the system tray
-  when you close its window, and opens by itself when you log in, so your
-  shares stay available. Settings, General turns either off.
+  app. [Download it](#the-desktop-app), open it and sign in. It keeps
+  running in the menu bar or the system tray when you close its window, and
+  opens by itself when you log in, so your shares stay available. Settings,
+  General turns either off.
 - **A server or a machine you reach over SSH**: the `cohort` command, with
   one line. It installs the command, signs the machine in and serves it as a
   service of your account, from boot until you stop it.
+
+## The desktop app
+
+<DownloadButtons />
+
+- **macOS:** open the `.dmg` and drag Cohort to Applications, then open it
+  from there. The first time you share a window, macOS asks for Screen
+  Recording: allow Cohort in System Settings, Privacy & Security, Screen
+  Recording, then quit and reopen Cohort.
+- **Windows:** run the setup `.exe`. The installer is not signed yet, so
+  Windows says "Windows protected your PC": choose **More info**, then
+  **Run anyway**. It installs for you alone, with no administrator prompt.
+  Where Smart App Control is on, Windows 11 refuses unsigned installers,
+  and Cohort cannot be installed there until it is signed.
+- **Linux:** the Intel and AMD file on most machines, the ARM one on an
+  ARM machine (`dpkg --print-architecture` says `amd64` or `arm64`):
+
+  ```sh
+  sudo apt install ./Cohort_<version>_amd64.deb
+  ```
+
+  Window sharing works in an X11 session. On Wayland, Ubuntu's default,
+  only some windows can be shared; to share any window, choose "Ubuntu on
+  Xorg" from the gear on the login screen.
+
+### Check a download
+
+Every release lists a checksum for each of its files in
+[`SHA256SUMS`](/download/SHA256SUMS). Download it beside your files, then
+in that folder:
+
+```sh
+shasum -a 256 -c SHA256SUMS --ignore-missing    # macOS
+sha256sum -c SHA256SUMS --ignore-missing        # Linux
+```
+
+Each file you downloaded says `OK`.
 
 ## One line
 
 Linux and macOS:
 
 ```sh
-curl -fsSL https://github.com/irakr/cohort-release/releases/latest/download/install.sh | sh
+curl -fsSL https://riglabs.space/install.sh | sh
 ```
 
 Windows (PowerShell):
 
 ```powershell
-irm https://github.com/irakr/cohort-release/releases/latest/download/install.ps1 | iex
+irm https://riglabs.space/install.ps1 | iex
 ```
 
 It:
@@ -50,7 +89,7 @@ and the service starts again.
 Piped into `sh`, options go after `-s --`:
 
 ```sh
-curl -fsSL https://github.com/irakr/cohort-release/releases/latest/download/install.sh | sh -s -- --no-service
+curl -fsSL https://riglabs.space/install.sh | sh -s -- --no-service
 ```
 
 | Option | |
@@ -63,7 +102,7 @@ curl -fsSL https://github.com/irakr/cohort-release/releases/latest/download/inst
 On Windows, run the script as a script block to pass them:
 
 ```powershell
-& ([scriptblock]::Create((irm https://github.com/irakr/cohort-release/releases/latest/download/install.ps1))) -NoService
+& ([scriptblock]::Create((irm https://riglabs.space/install.ps1))) -NoService
 ```
 
 (`-Version`, `-NoService`, `-Uninstall`.)
@@ -90,7 +129,7 @@ cohort serve disable    # stop the service and take it away
 ## Uninstall
 
 ```sh
-curl -fsSL https://github.com/irakr/cohort-release/releases/latest/download/install.sh | sh -s -- --uninstall
+curl -fsSL https://riglabs.space/install.sh | sh -s -- --uninstall
 ```
 
 This stops the service and removes the command. What the machine keeps of

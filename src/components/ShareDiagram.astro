@@ -1,17 +1,22 @@
 ---
 // How sharing goes, in four steps: pick, masked on your machine, shared
 // with whom and for how long, then read, talked about and asked for more,
-// ended whenever you say. A step lights up when pointed at.
+// ended whenever you say. A step lights up when pointed at. Drawn twice:
+// across for a wide page, down for a phone (cohort.css shows one).
 const steps = [
-  { x: 10, n: '1', title: 'Pick it', lines: ['a file, folder,', 'log or window'] },
-  { x: 260, n: '2', title: 'Masked first', lines: ['secrets hidden on', 'your own machine'], mask: true },
-  { x: 510, n: '3', title: 'Choose who', lines: ['people you name,', 'for as long as you say'] },
-  { x: 760, n: '4', title: 'They read it', lines: ['comment on a line,', 'ask you for more'] },
+  { n: '1', title: 'Pick it', lines: ['a file, folder,', 'log or window'] },
+  { n: '2', title: 'Masked first', lines: ['secrets hidden on', 'your own machine'], mask: true },
+  { n: '3', title: 'Choose who', lines: ['people you name,', 'for as long as you say'] },
+  { n: '4', title: 'They read it', lines: ['comment on a line,', 'ask you for more'] },
 ];
+// Across: boxes 220 wide, 33 apart, so an arrow has room between them.
+const across = steps.map((s, i) => ({ ...s, x: 10 + i * 253 }));
+// Down: boxes 64 tall, 22 apart, the loop back drawn on their left.
+const down = steps.map((s, i) => ({ ...s, y: 8 + i * 86 }));
 ---
 
 <figure class="diagram" aria-labelledby="share-caption">
-  <svg viewBox="0 40 1000 270" role="img" aria-labelledby="share-desc">
+  <svg class="d-wide" viewBox="0 40 1000 270" role="img" aria-labelledby="share-desc">
     <desc id="share-desc">
       You pick a file, folder, log or window. Cohort masks it on your own
       machine, hiding secrets before anything leaves. You choose the people
@@ -25,13 +30,13 @@ const steps = [
       </marker>
     </defs>
 
-    {steps.slice(0, 3).map((s) => (
-      <line class="d-link d-solid" x1={s.x + 230} y1="110" x2={s.x + 258} y2="110" marker-end="url(#share-arrow)" />
+    {across.slice(0, 3).map((s) => (
+      <line class="d-link d-solid" x1={s.x + 224} y1="110" x2={s.x + 248} y2="110" marker-end="url(#share-arrow)" />
     ))}
 
-    {steps.map((s) => (
+    {across.map((s) => (
       <g class={s.mask ? 'd-node d-mask' : 'd-node'}>
-        <rect x={s.x} y="50" width="230" height="120" rx="14" />
+        <rect x={s.x} y="50" width="220" height="120" rx="14" />
         <circle cx={s.x + 30} cy="80" r="14" class="d-step" />
         <text class="d-step-n" x={s.x + 30} y="85" text-anchor="middle">{s.n}</text>
         <text class="d-title" x={s.x + 54} y="86">{s.title}</text>
@@ -40,7 +45,7 @@ const steps = [
       </g>
     ))}
 
-    <path class="d-link d-solid" d="M875 170 C 875 240, 125 240, 125 172" fill="none" marker-end="url(#share-arrow)" />
+    <path class="d-link d-solid" d="M879 172 C 879 240, 120 240, 120 178" fill="none" marker-end="url(#share-arrow)" />
     <text class="d-note" x="500" y="248" text-anchor="middle">they ask, you answer: another share, under its own mask</text>
 
     <g class="d-node d-end">
@@ -48,6 +53,38 @@ const steps = [
       <text class="d-title" x="500" y="289" text-anchor="middle">End it in one click</text>
     </g>
   </svg>
+
+  <svg class="d-narrow" viewBox="0 0 360 436" role="img" aria-labelledby="share-desc">
+    <defs>
+      <marker id="share-arrow-down" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" class="d-arrow" />
+      </marker>
+    </defs>
+
+    {down.slice(0, 3).map((s) => (
+      <line class="d-link d-solid" x1="190" y1={s.y + 66} x2="190" y2={s.y + 84} marker-end="url(#share-arrow-down)" />
+    ))}
+
+    {down.map((s) => (
+      <g class={s.mask ? 'd-node d-mask' : 'd-node'}>
+        <rect x="28" y={s.y} width="324" height="64" rx="14" />
+        <circle cx="56" cy={s.y + 32} r="14" class="d-step" />
+        <text class="d-step-n" x="56" y={s.y + 37} text-anchor="middle">{s.n}</text>
+        <text class="d-title" x="82" y={s.y + 27}>{s.title}</text>
+        <text class="d-line" x="82" y={s.y + 47}>{s.lines.join(' ')}</text>
+      </g>
+    ))}
+
+    <path class="d-link d-solid" d="M26 298 C 6 298, 6 40, 20 40" fill="none" marker-end="url(#share-arrow-down)" />
+    <text class="d-note" x="180" y="362" text-anchor="middle">they ask, you answer:</text>
+    <text class="d-note" x="180" y="380" text-anchor="middle">another share, under its own mask</text>
+
+    <g class="d-node d-end">
+      <rect x="70" y="392" width="220" height="40" rx="20" />
+      <text class="d-title" x="180" y="417" text-anchor="middle">End it in one click</text>
+    </g>
+  </svg>
+
   <figcaption id="share-caption">
     A share is always yours: what leaves is decided on your machine, it lasts as long as you say,
     and every open is recorded.

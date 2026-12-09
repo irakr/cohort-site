@@ -13,8 +13,9 @@ export default defineConfig({
       description: 'All your machines and files in one place, reachable from any of your devices, and shared safely when you choose.',
       logo: { src: './src/assets/cohort-mark.svg' },
       favicon: '/favicon.svg',
-      // Geist, and Cohort's palette over Starlight's own (src/styles/cohort.css).
-      customCss: ['@fontsource-variable/geist', '@fontsource-variable/geist-mono', './src/styles/cohort.css'],
+      // Inter, as the app has it, and Cohort's palette over Starlight's own
+      // (src/styles/cohort.css).
+      customCss: ['@fontsource-variable/inter/opsz.css', './src/styles/cohort.css'],
       social: [
         { icon: 'github', label: 'Releases', href: 'https://github.com/irakr/cohort-release/releases/latest' },
       ],

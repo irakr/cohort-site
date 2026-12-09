@@ -8,7 +8,7 @@ hero:
     file: ../../assets/cohort-mark.svg
   actions:
     - text: Download
-      link: https://github.com/irakr/cohort-release/releases/latest
+      link: '#download'
       icon: right-arrow
     - text: Install on headless machines
       link: /install/
@@ -18,6 +18,7 @@ hero:
 import { Card, CardGrid } from '@astrojs/starlight/components';
 import RealmDiagram from '../../components/RealmDiagram.astro';
 import ShareDiagram from '../../components/ShareDiagram.astro';
+import DownloadButtons from '../../components/DownloadButtons.astro';
 
 <CardGrid>
   <Card title="Every source in one place" icon="seti:folder">
@@ -50,6 +51,7 @@ you work with, and it stays yours the whole time.
 
 <ShareDiagram />
 
+<div class="cards-3">
 <CardGrid>
   <Card title="Hidden before it leaves" icon="seti:lock">
     Keys, tokens, personal details and anything you pick are masked on
@@ -64,14 +66,25 @@ you work with, and it stays yours the whole time.
     what of it you see.
   </Card>
 </CardGrid>
+</div>
 
-## Install on headless machines
+## Download
 
-One line installs the `cohort` command on a server or any machine, signs
-it in and keeps it available from boot:
+The Cohort app, for a computer you use:
+
+<DownloadButtons />
+
+On a server, or any machine you reach from a terminal, one line installs
+the `cohort` command, signs the machine in and keeps it available from boot:
 
 ```sh
-curl -fsSL https://github.com/irakr/cohort-release/releases/latest/download/install.sh | sh
+curl -fsSL https://riglabs.space/install.sh | sh
+```
+
+Windows, in PowerShell:
+
+```powershell
+irm https://riglabs.space/install.ps1 | iex
 ```
 
 More in [Install](/install/).

@@ -2,7 +2,7 @@
 
 The product page and the documentation for people using Cohort: Astro
 with its Starlight theme, built to static pages and served by Cloudflare
-Pages. Nothing here is the Cohort app or its web app.
+as static files at riglabs.space. Nothing here is the Cohort app or its web app.
 
 ## Run it on your machine
 
@@ -23,6 +23,7 @@ Node is pinned in `.nvmrc`, newer than the app's (Astro asks for
 | `src/content/docs/` | Every page, in Markdown. `index.mdx` is the home page. |
 | `astro.config.mjs` | The title, the sidebar, the look. |
 | `src/styles/cohort.css` | Cohort's fonts and colours over Starlight's. |
+| `src/components/` | The home page's diagrams and the download buttons. |
 | `public/_redirects` | The short install lines, `/install.sh` and `/install.ps1`, and `/download/<file>`: redirects to the latest release. |
 
 A page is added by writing it in `src/content/docs/` and naming it in the

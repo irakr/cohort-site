@@ -1,13 +1,14 @@
 /* Cohort's look over Starlight's, from the app's own tokens
-   (cohort/app/src/styles/tokens.css): Geist and Geist Mono, Night's dark and Light's sage
-   and mint neutrals, cobalt on links and focus, ink on what acts. The
+   (cohort/app/src/styles/tokens.css): Inter and the system's monospace,
+   Night's dark and Light's sage and mint neutrals, cobalt on links and
+   focus, ink on what acts. The
    material is the app's liquid glass, never a gradient: a see-through flat
    fill with light on its edges, and what floats over the page (the bar,
    the search) blurring what is behind it. */
 
 :root {
-  --sl-font: 'Geist Variable', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
-  --sl-font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --sl-font: 'Inter Variable', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --sl-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   /* Night. */
   --sl-color-accent-low: #18264a;
@@ -67,10 +68,15 @@
   --c-glass-stroke-hover: rgba(20, 40, 30, 0.2);
 }
 
-/* The bar over the page: glass, what scrolls under it blurred. */
-.header {
-  backdrop-filter: var(--c-glass-blur);
+/* The bars over the page - the header, and on a narrow page "On this page"
+   under it - are glass: what scrolls under them blurred, never read
+   through them. */
+.page > .header,
+mobile-starlight-toc nav {
   -webkit-backdrop-filter: var(--c-glass-blur);
+  backdrop-filter: var(--c-glass-blur);
+}
+.page > .header {
   border-bottom-color: var(--c-glass-bar-edge);
 }
 
@@ -112,8 +118,8 @@ site-search dialog {
   border: none;
   border-radius: 16px;
   background: var(--c-glass-pop);
-  backdrop-filter: var(--c-glass-blur);
   -webkit-backdrop-filter: var(--c-glass-blur);
+  backdrop-filter: var(--c-glass-blur);
   box-shadow: var(--c-glass-pop-rim), var(--c-glass-pop-shadow);
 }
 site-search dialog::backdrop {
@@ -134,6 +140,76 @@ site-search dialog::backdrop {
   border: none;
 }
 
+/* The downloads (src/components/DownloadButtons.astro): a tile of the calm
+   glass per system, the visitor's own in ink. */
+.downloads {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  margin-block: 1.5rem;
+}
+@media (min-width: 30rem) {
+  .downloads {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 72rem) {
+  .downloads {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.sl-markdown-content .downloads a.download {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border-radius: 14px;
+  background: var(--c-glass-fill);
+  box-shadow: var(--c-glass-rim);
+  color: var(--sl-color-white);
+  text-decoration: none;
+  transition: background 0.15s;
+}
+.sl-markdown-content .downloads a.download:hover {
+  background: var(--c-glass-fill-hover);
+}
+.download-name {
+  font-weight: 600;
+  font-size: var(--sl-text-lg);
+}
+.download-note {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-3);
+}
+.sl-markdown-content .downloads a.download.own,
+.sl-markdown-content .downloads a.download.own:hover {
+  background: var(--sl-color-white);
+  box-shadow: var(--c-glass-ink-rim);
+  color: var(--sl-color-black);
+}
+.download.own .download-note {
+  color: var(--sl-color-gray-5);
+}
+
+/* A row of three cards: three across on a wide page; two across, the third
+   then the whole row, where two fit. */
+@media (min-width: 72rem) {
+  .cards-3 .card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 50rem) and (max-width: 71.99rem) {
+  .cards-3 .card-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* An option's name in a table never breaks across lines. */
+.sl-markdown-content td:first-child code {
+  white-space: nowrap;
+}
+
 /* Code on the calm glass, as a card: no outline, light on its edges. */
 .expressive-code .frame {
   border-radius: 14px;
@@ -147,6 +223,12 @@ site-search dialog::backdrop {
 }
 .expressive-code .frame.is-terminal:not(.has-title) .header {
   display: none;
+}
+/* With no title bar, Copy stands on the first line of code, centred on it,
+   never where the hidden bar would push it (below the box's edge on a box
+   of one line). */
+.expressive-code .frame:not(.has-title) {
+  --button-spacing: calc((2 * var(--ec-codePadBlk) + var(--ec-codeFontSize) * var(--ec-codeLineHt) - 2rem) / 2);
 }
 .expressive-code .frame .header::before,
 .expressive-code .frame .header::after {
@@ -176,6 +258,21 @@ site-search dialog::backdrop {
   height: auto;
   font-family: var(--sl-font);
 }
+.diagram .d-narrow {
+  display: none;
+}
+/* A phone or a tablet upright draws each diagram down the page, its words
+   at their own size. */
+@media (max-width: 56rem) {
+  .diagram .d-wide {
+    display: none;
+  }
+  .diagram .d-narrow {
+    display: block;
+    max-width: 400px;
+    margin-inline: auto;
+  }
+}
 .diagram figcaption {
   margin-top: 0.75rem;
   text-align: center;
@@ -191,6 +288,12 @@ site-search dialog::backdrop {
   fill: var(--sl-color-white);
   font-size: 16px;
   font-weight: 600;
+}
+.d-title.d-small {
+  font-size: 14px;
+}
+.d-line.d-small {
+  font-size: 12px;
 }
 .d-line,
 .d-note {
@@ -265,7 +368,8 @@ site-search dialog::backdrop {
 @media (prefers-reduced-motion: reduce) {
   .d-node rect,
   .d-link,
-  .sl-link-button {
+  .sl-link-button,
+  .download {
     transition: none;
   }
 }

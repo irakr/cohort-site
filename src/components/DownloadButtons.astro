@@ -1,0 +1,61 @@
+---
+// The desktop app's downloads, a button per system. Each file's name
+// carries the version, so the page reads the latest one from GitHub's
+// public releases API in the visitor's browser and links /download/<file>,
+// which public/_redirects sends to that file of the latest release. Until
+// that answer comes, or where it never does, each button opens the
+// releases page. The visitor's own system, where the browser says it, is
+// drawn in ink.
+const RELEASES = 'https://github.com/irakr/cohort-release/releases/latest';
+const systems = [
+  { id: 'mac', name: 'macOS', note: 'Intel and Apple silicon, macOS 11 or later', file: 'Cohort_{v}_universal.dmg' },
+  { id: 'windows', name: 'Windows', note: 'Windows 10 or 11, x64', file: 'Cohort_{v}_x64-setup.exe' },
+  { id: 'linux', name: 'Linux', note: 'Intel and AMD, .deb for Ubuntu and Debian', file: 'Cohort_{v}_amd64.deb' },
+  { id: 'linux-arm', name: 'Linux ARM', note: 'ARM, .deb for Ubuntu and Debian', file: 'Cohort_{v}_arm64.deb' },
+];
+---
+
+<div class="downloads">
+  {systems.map((s) => (
+    <a class="download" href={RELEASES} data-system={s.id} data-file={s.file}>
+      <span class="download-name">{s.name}</span>
+      <span class="download-note">{s.note}</span>
+    </a>
+  ))}
+</div>
+
+<script>
+  const RELEASE_API = 'https://api.github.com/repos/irakr/cohort-release/releases/latest';
+
+  function ownSystem(): string | null {
+    const ua = navigator.userAgent;
+    if (/Mac OS X|Macintosh/.test(ua) && !/iPhone|iPad/.test(ua)) return 'mac';
+    if (/Windows/.test(ua)) return 'windows';
+    if (/Android/.test(ua)) return null;
+    if (/Linux/.test(ua)) {
+      if (/aarch64|arm64|armv/i.test(ua)) return 'linux-arm';
+      if (/x86_64|amd64/i.test(ua)) return 'linux';
+    }
+    return null;
+  }
+
+  const buttons = document.querySelectorAll<HTMLAnchorElement>('a.download');
+  const own = ownSystem();
+  buttons.forEach((b) => b.classList.toggle('own', b.dataset.system === own));
+
+  if (buttons.length) {
+    const ask = new AbortController();
+    const late = setTimeout(() => ask.abort(), 5000);
+    fetch(RELEASE_API, { signal: ask.signal, headers: { Accept: 'application/vnd.github+json' } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((release) => {
+        const version = typeof release?.tag_name === 'string' ? release.tag_name.replace(/^v/, '') : null;
+        if (!version) return;
+        buttons.forEach((b) => {
+          b.href = '/download/' + (b.dataset.file ?? '').replace('{v}', version);
+        });
+      })
+      .catch(() => {})
+      .finally(() => clearTimeout(late));
+  }
+</script>
