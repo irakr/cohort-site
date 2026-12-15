@@ -13,7 +13,8 @@ with an API key. What the key can reach is set in Cohort (see
 1. In Cohort: **Control centre**, **Credentials**, **New API key**. Copy
    the key (it starts with `coh_`).
 2. Open what the workflow needs: for example, set a folder to **Open** and
-   turn on **Write** for the folder it saves into.
+   set **Write** to **Ask each time** or **Allow always** for the folder it
+   saves into.
 
 ## n8n
 
@@ -49,6 +50,7 @@ file:
    - **Question:**
      `{"range": {"since": "1d"}, "where": {"level": ["error"]}, "shape": {"group": {"by": "template", "top": 10}}}`
 3. **Cohort**, **File**, **Save**:
+   - **Save To:** A Folder
    - **Folder:** `reports`
    - **File Name:** `errors-{{ $now.toFormat('yyyy-MM-dd') }}.json`
    - **Save From:** Text
@@ -56,7 +58,8 @@ file:
 
 Step 2 returns the same JSON as the [`ask`](/docs/api/actions/#ask)
 action. For this to work, `app.log` must be **Open** (or you allow it
-once), and **Write** must be on for `reports`.
+once), and **Write** must be **Allow always** for `reports` (with **Ask
+each time**, each morning's file waits for your yes).
 
 ### The Cohort node
 
@@ -66,8 +69,8 @@ once), and **Write** must be on for `reports`.
 | File | Read | Read a file, folder or log | File; Path, From Line, To Line, Why, Ask First |
 | File | Ask a Question | Run a [query](/docs/api/queries/) | File, Question (JSON); Path, Why, Ask First |
 | File | Request | Ask you for access | File, Why, Wait for Answer |
-| File | Save | Save a new file | Folder, File Name, Save From (Text or Binary) |
-| Log | Append | Add lines to a log | Log, Lines |
+| File | Save | Create a file, or replace one whole | Save To (A File: File; A Folder: Folder, File Name), Save From (Text or Binary) |
+| File | Append | Add to the end of a file | File, Lines |
 
 **File** can be a path (`~/reports/q4.pdf`), a name, or an id
 (`a-...`). The output is the same JSON as the API's
@@ -126,8 +129,8 @@ When it comes back, the payload is `back build-box`.
 | Find | `msg.file` (a name or path), `msg.source` | The matches |
 | Read | `msg.file`, `msg.path`, `msg.lines` (`{"from": 1, "to": 50}`), `msg.why` | The text, pages, image or files |
 | Ask a question | `msg.file`, `msg.path`, `msg.query`, `msg.why` | The answer |
-| Save | `msg.folder`, `msg.filename`, `msg.payload` | The folder, name and size |
-| Append | `msg.log`, `msg.payload` (text or lines) | The log, name and size |
+| Save | `msg.file`, or `msg.folder` and `msg.filename`; `msg.payload` | The file, how it was written and its size |
+| Append | `msg.file`, `msg.payload` (text or lines) | The file, how and size |
 | Request | `msg.file`, `msg.why`, `msg.wait` | The request and its status |
 
 A `msg` value replaces the value set in the node.

@@ -92,8 +92,8 @@ POST /api/actions/whoami
   "sources": null,
   "expires_at": "2027-03-15T10:00:00.000Z",
   "limits": {
-    "calls_minute": 60, "calls_day": 5000, "out_day_mb": 100,
-    "asks_waiting": 5, "notify": false, "notify_hour": 10
+    "max_calls_per_minute": 60, "max_calls_per_day": 5000, "max_data_out_mb_per_day": 100,
+    "max_asks_waiting": 5, "notifications": false, "max_notifications_per_hour": 10
   }
 }
 ```
@@ -126,6 +126,10 @@ POST /api/actions/sources
 }
 ```
 
+- `name`: the source's display name, the one you set in Cohort. Until you
+  set one, a machine's is its own name and a Google Drive's is `Google
+  Drive 1` and so on. `machines`, `stats`, `alarms` and machine watches use
+  the same names.
 - `kind`: `localfs` (a machine), `gdrive` (Google Drive) or `upload`.
 - `here`: `true` if it is online now.
 - `search`: how far the key may search: `off`, `home` or `whole`.
@@ -486,7 +490,7 @@ POST /api/actions/unwatch
 ### events
 
 Returns the events kept for your key. If there are none yet, it waits up
-to 25 seconds for one.
+to 20 seconds for one, then answers with none.
 
 **Request**
 
@@ -511,21 +515,38 @@ POST /api/actions/events
 ```
 
 Pass the returned `after` in your next call, and you never miss or repeat
-an event. `woken_by` is `watch`, `ask` (your answer to a `request`) or
-`question` (your answer to `choose`). Events are kept for a week.
+an event. `woken_by` is `watch`, `ask` (your answer to a `request`),
+`question` (your answer to `choose`) or `write` (what became of a write
+that stopped waiting). Events are kept for a week.
 
 ## Write
 
-Writing works only where you turned **Write** on, and never with a read
-only key. The machine that holds the folder checks every write itself.
-Up to 100 writes a day.
+A program can write to a file only where you set **Write** to **Ask each
+time** or **Allow always**, on the file or a folder it is in. Never with
+a read only key. The machine that holds the file checks every write
+itself. Up to 100 writes a day.
+
+With **Ask each time**, the call waits for your answer (up to 10 minutes).
+If you have not answered by then, the call ends with `not_answered`, and
+the program is told what happened later through `events` (`woken_by` is
+`write`). If you deny it, the call ends with `denied`.
+
+Both answers say `how` the file was written: `create`, `replace` or
+`append`.
 
 ### save
 
-Saves a new file in a folder. It never replaces a file that is already
-there.
+Creates a file, or replaces a file's whole content.
 
-**Request**
+**Request**, to replace a file:
+
+```http
+POST /api/actions/save
+
+{"file": "summary.md", "text": "# Summary\nAll good."}
+```
+
+**Request**, to create or replace a file in a folder:
 
 ```http
 POST /api/actions/save
@@ -536,37 +557,38 @@ POST /api/actions/save
 **Response**
 
 ```json
-{"artifact": "a-7c21e0f4b9d35a61", "name": "2026/summary.md", "size": 20}
+{"artifact": "a-7c21e0f4b9d35a61", "name": "reports/2026/summary.md", "how": "create", "size": 20}
 ```
 
 | Field | Meaning |
 | --- | --- |
-| `folder` (required) | The folder's id, or its name if you allowed writing to only one folder with that name. |
-| `name` (required) | The new file's path inside the folder. |
+| `file` | The file's id, or its name if only one of your files has that name. |
+| `folder` and `name` | Or the folder (id or name) and the file's path inside it. |
 | `text`, `lines` or `base64` | The content: text, a list of lines, or bytes in base64. |
 
 Up to 8 MB. Names with `..`, links, and secret names such as `.env` are
-refused.
+refused. A file in a folder is created where it is not there yet; its
+folders are made with it.
 
 ### append
 
-Adds lines to the end of a log file.
+Adds to the end of a file, on a new line.
 
 **Request**
 
 ```http
 POST /api/actions/append
 
-{"log": "deploys.log", "lines": ["2026-12-15 09:45 deployed v1.4.2"]}
+{"file": "deploys.log", "lines": ["2026-12-15 09:45 deployed v1.4.2"]}
 ```
 
 **Response**
 
 ```json
-{"artifact": "a-a1b2c3d4e5f60718", "name": "deploys.log", "size": 33}
+{"artifact": "a-a1b2c3d4e5f60718", "name": "deploys.log", "how": "append", "size": 33}
 ```
 
-Give `text` or `lines`. Up to 256 KB of text.
+Give `text` or `lines`. Up to 256 KB of text. The file must be there.
 
 ## Machines
 

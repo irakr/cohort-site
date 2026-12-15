@@ -22,8 +22,9 @@ You can set them in three places. A more specific place wins:
    defaults**.
 2. **For one source** (a machine, a Google Drive, your uploads): the
    source's page, **Settings**, **API**.
-3. **For one file or folder:** open it in **Files**, click **Info**, then
-   **API**. A folder's setting also covers the files inside it.
+3. **For one file or folder:** in **Files**, open the file and click
+   **Info** in its bar, or go into the folder and click **Info** beside its
+   name; then **API**. A folder's setting also covers the files inside it.
 
 **Inherit** means "use the setting above". It shows the value it uses.
 
@@ -62,15 +63,48 @@ program goes on without an answer.
 
 ## Writing
 
-Programs can add files and log lines only where you allow it:
+Every file is read only to programs until you turn on **Write** for it,
+or for a folder it is in:
 
-1. Open the folder or the log file in **Files**, then **Info**.
-2. Under **API**, turn on **Write**.
+1. In **Files**, open the file and click **Info** in its bar, or go into
+   the folder and click **Info** beside its name.
+2. Under **API**, set **Write**:
+   - **Inherit** (the default): as the folder it is in. Off if no folder
+     above it says otherwise.
+   - **Off:** no writes.
+   - **Ask each time:** each write waits for your yes.
+   - **Allow always:** writes go through without asking.
 3. Confirm it is you (passkey or authenticator code).
 
-Your machine keeps this permission and checks every write itself. A
-program can only add new files. It can never replace or delete one. The
-**API** page lists every place you allowed writing to.
+**Write** on a folder covers every file in it and lets programs create new
+files there. A file's own setting wins over its folder's: set a file to
+**Off** to keep it read only inside a folder that allows writing.
+
+A write replaces the whole file (`save`) or adds to its end (`append`).
+Nothing is ever deleted. Your machine keeps your setting and checks every
+write itself.
+
+### When a write asks you
+
+With **Ask each time**, the write shows on **The realm** under **Waiting
+on you**, and as a notification. Each row is one line: what the write
+does (**Create**, **Replace** or **Add to**), the file, which key or app
+asks, and the size. Click the row to see the change, line by line, as in
+a code review: lines added in green, lines removed in red, unchanged lines
+folded. Then:
+
+- **Allow once:** this write only, with exactly these bytes.
+- **Allow always:** this write, and every write after it to the same file
+  or folder.
+- **Deny:** nothing is written, and the program is told no.
+
+The program waits up to 10 minutes for your answer. If you answer later
+(within a day), the program finds out through `events`.
+
+Each answer is kept with the call on the **API** page: **Allowed once**,
+**Allowed always**, **Denied**, or **Waiting on you**, with when you
+answered. Setting **Allow always** in the file's or folder's **Info**
+also lets through the writes waiting there.
 
 ## Machines
 

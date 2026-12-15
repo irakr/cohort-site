@@ -24,9 +24,15 @@ call it makes.
    ```
 
    ```json
-   {"name": "my script", "kind": "key", "read_only": false, "sources": null,
-    "expires_at": "2027-03-15T10:00:00.000Z", "limits": {"calls_minute": 60, "calls_day": 5000,
-    "out_day_mb": 100, "asks_waiting": 5, "notify": false, "notify_hour": 10}}
+   {
+     "name": "my script", "kind": "key", "read_only": false, "sources": null,
+     "expires_at": "2027-03-15T10:00:00.000Z",
+     "limits": {
+       "max_calls_per_minute": 60, "max_calls_per_day": 5000,
+       "max_data_out_mb_per_day": 100, "max_asks_waiting": 5,
+       "notifications": false, "max_notifications_per_hour": 10
+     }
+   }
    ```
 
 3. Read a file:
@@ -121,8 +127,9 @@ Under **Control centre** in the sidebar:
 
 - **The realm:** requests waiting for you, your machines, and today's
   calls.
-- **API:** every call, what it reached and why any were refused; your
-  defaults, machines and limits.
+- **API:** every call, what it reached and why any were refused, and for
+  a call that asked you, your answer and when; your defaults, machines
+  and limits.
 - **Credentials:** your keys and signed-in apps.
 
 Calls are kept for 30 days.

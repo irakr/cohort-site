@@ -362,7 +362,7 @@ cloud account.
 ```sh
 cohort connections                                    # each one, its display name, who sees it, what is shared now
 cohort connections about <c-id>                       # what is shared from it, who reads it, what happened (30 days)
-cohort connections rename <c-id> "Office desktop"     # its display name; "" goes back to the default (Source 1)
+cohort connections rename <c-id> "Office desktop"     # its display name; "" goes back to the default (the machine's own name)
 cohort connections show <c-id> --to sam               # sam sees its display name
 cohort connections show <c-id> --to sam --hide        # take it back
 ```
