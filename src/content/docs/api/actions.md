@@ -775,7 +775,8 @@ once, and your answer comes later as an event.
 ### choose
 
 Asks you to pick from options, and waits for your pick (up to 10
-minutes).
+minutes). You answer in Cohort, on **The realm** page under **Waiting on
+you**.
 
 **Request**
 
@@ -798,6 +799,9 @@ POST /api/actions/choose
 `picked` lists the indexes of the options you chose (from 0). `words` is
 what you typed, if you wrote your own answer. Add `"multiple": true` to
 allow several picks, or `"other": false` to stop you typing your own.
+
+If the call stops waiting before you answer, your answer comes later as an
+event, with `woken_by` set to `question`.
 
 ### notify
 

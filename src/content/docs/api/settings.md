@@ -49,6 +49,17 @@ long (**1 day**, **1 week** or **Until closed**), then **Allow** or
 A program can ask ahead of time with `request`, or skip the wait with
 `"ask": false` (it then fails at once).
 
+## When a program asks you to choose
+
+A program can also ask you a question with options (`choose`), for
+example "Which report should I update? Q3 or Q4". It shows in the same
+place, under **Waiting on you**, with the name of the key or app that
+asks and its reason.
+
+Click an option (or several, where it allows), or type your own answer
+where it allows, then **Answer**. **Skip** sets the question aside and the
+program goes on without an answer.
+
 ## Writing
 
 Programs can add files and log lines only where you allow it:
