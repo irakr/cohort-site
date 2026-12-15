@@ -1,158 +1,206 @@
 ---
 title: Sign in
-description: Create your account, sign in on each device, verify new devices, and look after your account from the Account page.
+description: Create your account, sign in on each device, verify new devices, and manage your account.
 ---
 
-Cohort signs you in without a password first: a passkey, or Google. A
-password is there too, folded under **Use another method**. Whatever you
-use, every sign-in makes this app, browser or CLI a device of yours, and a
-new device reads nothing until it is verified.
+Cohort lets you sign in with a passkey or with Google. A password is also
+possible, under **Use another method**.
 
-- **A passkey** proves who you are and opens your account in one touch
-  (Touch ID, Face ID, Windows Hello, a phone or a security key).
-- **Google** proves who you are; the device is then verified another way.
-- **A password** works on a new device only with an authenticator app's
-  code, or on the very first device of your account.
-- **The recovery key** is the last way in, when nothing else is left.
+Each time you sign in, the app, browser or `cohort` command becomes one of
+your devices. A new device cannot read anything until you verify it.
+
+| Way in | What it does |
+| --- | --- |
+| **Passkey** | Signs you in and verifies the device in one touch: Touch ID, Face ID, Windows Hello, a phone or a security key. |
+| **Google** | Signs you in. You then verify the device another way. |
+| **Password** | Verifies a new device only together with an authenticator app's code, or on the first device of your account. |
+| **Recovery key** | The last way in, when nothing else is left. |
+
+Google is shown only where your hub offers it.
 
 ## Create your account
 
-1. Open Cohort and choose **Create an account**.
-2. Type your email. Cohort suggests a username from it; change it if you
-   like.
-3. Choose **Create a passkey**, or **Continue with Google**. For a
-   password, choose **Use another method**, then **Password**: 12
-   characters or more, and not one known from data breaches.
-4. Cohort shows **Your recovery key**, once. **Copy** it or **Download** it,
-   keep it somewhere safe and apart from your devices, tick **Saved
-   somewhere safe**, then **Continue**.
+1. Open Cohort and click **Create an account**.
+2. Type your email. Cohort suggests a username from it. You can change it.
+3. Click **Create a passkey** or **Continue with Google**.
 
-In the desktop app, a passkey is made in your system browser: the app says
-**Continue in your browser** and opens it. If the browser did not open,
-choose **Open again**.
+   For a password instead, click **Use another method**, then
+   **Password**. It needs 12 characters or more, and must not be a
+   password known from data breaches.
+4. Cohort shows **Your recovery key**. It is shown only once. Click
+   **Copy** or **Download**, and keep it in a safe place away from your
+   devices.
+5. Tick **Saved somewhere safe**, then click **Continue**.
+
+In the desktop app, the passkey is made in your web browser. The app shows
+**Continue in your browser** and opens the browser. If it did not open,
+click **Open again**.
 
 ## Sign in
 
-On the **Sign in** screen:
+On the **Sign in** screen, click one of:
 
-1. **Continue with a passkey**, or **Continue with Google**.
-2. Or **Use another method**: **Password** (your username or email, your
-   password, then your authenticator app's code if you set one), or
-   **Recovery key**.
+- **Continue with a passkey**
+- **Continue with Google**
+- **Use another method**, then:
+  - **Password**: type your username or email and your password. If you
+    set up an authenticator app, type its 6-digit code next.
+  - **Recovery key**
 
-A Google account is never joined to an existing Cohort account by its
-email alone. If you made your account another way, sign in as usual and add
-Google from the Account page.
+Cohort never joins a Google account to a Cohort account just because the
+email is the same. If you made your account another way, sign in as usual,
+then add Google on the Account page (see [Security](#security)).
 
-**Forgot password** under the password, or **Recovery key** under **Use
-another method**, sets a new password with your recovery key. This signs
-every other device out and removes your passkeys and authenticator apps:
-sign in again on each and add them back.
+### Forgot your password
+
+Click **Forgot password** under the password field, or **Use another
+method**, **Recovery key**. You set a new password with your recovery key.
+
+This also:
+
+- signs out all your other devices,
+- removes your passkeys and authenticator apps.
+
+Afterwards, sign in again on each device and add them back.
 
 ## Verify this device
 
-Your files, labels and settings are kept sealed for your devices alone; not
-even Cohort's hub can read them. A new device has to be let into that
-first. Until it is, it is signed in but reads nothing, and it stays that
-way: nothing lets it in by itself after a while.
+Your files, labels and settings are encrypted so that only your devices
+can read them. Even Cohort's hub cannot read them. A new device must be let
+in before it can read them.
 
-After signing in on a new device, Cohort shows **Verify this device**:
+Until then, the device is signed in but reads nothing. This does not
+change by itself over time.
+
+After you sign in on a new device, Cohort shows **Verify this device**.
+Choose one:
 
 - **Verify with a passkey**: one touch.
 - **Approve on another device**: open Cohort on a device that is already
-  in. It gets a notice, "Wants in", and the new device waits on the
-  Account page under **Devices**, with **Let in** and **Deny**. Let it in
-  only if it is the device in front of you.
-- Under **Use another method**: **Password and authenticator code**, or
+  verified. It shows a "Wants in" notice. On its Account page, under
+  **Devices**, the new device has **Let in** and **Deny**. Click **Let
+  in** only if it is the device in front of you.
+- **Use another method**, then **Password and authenticator code** or
   **Recovery key**.
 
 **Cancel and sign out** leaves without verifying.
 
-If you only have a password or Google, with no passkey, no authenticator
-app and no other device, the recovery key is the one way to verify a new
-device. Add a passkey to avoid that.
+Example: you have only a password or Google. You have no passkey, no
+authenticator app and no other device. Then the recovery key is the only
+way to verify a new device. Add a passkey to avoid this.
 
 ## The Account page
 
-Open it from your name at the foot of the sidebar. **Sign out** on its bar
-signs this device out.
+Click your name at the bottom of the sidebar. **Sign out** at the top of
+the page signs out this device.
+
+### Profile
+
+Your **Full name**, **Username** and **Email**. Click **Edit** to change
+your name or username. The **Share** switch beside your email shows it to
+people in your collaborations. It is off by default.
 
 ### Devices
 
-Every device of yours, with how it was let in and when, and its sign-ins.
-**This device** marks the one you are on. A device waiting to be verified
-has **Let in** and **Deny**. **Remove** takes another device out: its
-sign-ins end at once and your account's key is made anew, so it can read
-nothing it kept. What you shared from it stays shared, and reads as not
-available until something serves it again.
+Lists all your devices: how and when each was let in, and its sign-ins.
+**This device** marks the one you are using.
+
+- A device waiting to be verified has **Let in** and **Deny**.
+- **Remove** takes another device out. Its sign-ins end at once, and your
+  account gets a new key, so the device cannot read anything it kept.
+
+What you shared from a removed device stays shared. Others see it as not
+available until another device serves it.
 
 ### History
 
-Every sign-in and what followed, by day: devices signed in, signed out,
-removed or denied, passwords changed, passkeys and Google added or removed,
-recovery keys saved, tokens made and revoked. Nothing is ever deleted from
-it. Your other devices also get a notice for each new sign-in.
+Every sign-in and what followed, grouped by day. For example: a device
+signed in, signed out, removed or denied; a password changed; a passkey or
+Google added or removed; a recovery key saved; an API key made or revoked.
+
+Nothing is ever deleted from History. Your other devices also get a notice
+for each new sign-in.
 
 ### Security
 
-- **Password**: **Set** one, or **Change** it with the current one.
-- **Google**: **Add** or **Remove**.
-- **Recovery key**: **Save**, or **New** to replace it. The new key is shown
-  once; the old one opens nothing after.
+| Item | Actions |
+| --- | --- |
+| **Password** | **Set** a password, or **Change** it (you type the current one). |
+| **Google** | **Add** or **Remove**. |
+| **Recovery key** | **Save**, or **New** to replace it. The new key is shown once. The old one stops working. |
 
 ### Passkeys and authenticator apps
 
-**Add**, then:
+Click **Add**, then choose:
 
 - **Passkey**: Touch ID, Face ID, Windows Hello or a security key.
-- **Authenticator app**: 1. open your authenticator app and scan the QR
-  code (or **Can't scan? Enter this setup key**); 2. enter the 6-digit code
-  it shows.
+- **Authenticator app**:
+  1. Open your authenticator app and scan the QR code. If you cannot scan
+     it, click **Can't scan? Enter this setup key**.
+  2. Type the 6-digit code the app shows.
 
-**Remove** takes one away while you have more than one. A passkey marked
-with a green open lock opens your account in one touch.
-
-### API tokens
-
-For your own scripts and tools. **New token**: a name, **Access** (**Read**
-or **Read and write**) and how long it **Lasts** (7, 30 or 90 days, or a
-year). The token is shown once. A token reaches what one of your agents
-could and no more: it never reads your sealed data, never acts on your
-machines and never changes your devices or tokens. **Revoke** ends one.
+**Remove** is shown when you have more than one. A passkey with a green
+open lock signs you in and verifies the device in one touch.
 
 ### Confirm it is you
 
-Acts that matter ask once more that it is you, with a passkey or your
-authenticator app's code: letting a device in, removing one, changing the
-password, a new recovery key, adding an authenticator app, removing Google,
-making a token, and some acts on your machines from another device.
+Some actions ask you to confirm with a passkey or your authenticator
+app's code:
+
+- letting a device in, or removing one,
+- changing your password,
+- making a new recovery key,
+- adding an authenticator app,
+- removing Google,
+- letting programs write or start things on a machine through the
+  [realm's API](/docs/api/),
+- some actions on your machines from another device.
+
+## API keys
+
+API keys let your own programs (an AI agent, an n8n or Node-RED workflow,
+a script) call your realm's API. They are not on the Account page:
+
+1. Open **Control centre**, **Credentials**, **New API key**.
+2. Give it a **Name**, and choose when it **Expires**: 1 day, 30 days, 90
+   days or 1 year.
+3. If you want, turn on **Read only** or **Only these sources**.
+4. Copy the key. It is shown only once.
+
+**Revoke** ends a key. What a key can reach is set on your realm, its
+sources and its files, and is the same for every program. See
+[The realm's API](/docs/api/).
 
 ## Sign out and remove
 
-- **Sign out** on the Account page signs out the device you are on.
-- A machine's menu on its title, in the sidebar's Sources, has **Sign out**
-  (**Sign out here** on the machine you are on).
-- **Remove** under **Devices** takes any other device out.
+| To sign out | Where |
+| --- | --- |
+| The device you are using | **Sign out** on the Account page. |
+| A machine | Open the machine under **Sources** in the sidebar. Click the chevron beside its name at the top of the page, then **Sign out** (or **Sign out here** on the machine you are using). |
+| Any other device | **Remove** under **Devices** on the Account page. |
 
-A device signed out or removed is out of your account: its sign-ins end
-and it reads nothing more. Signing in there again lets it in afresh, with
-what it held.
+A device that is signed out or removed leaves your account. Its sign-ins
+end and it can read nothing more. If you sign in there again, it is let in
+again, with what it had before.
 
 ## One person per computer
 
-On one computer, one person is signed in to Cohort at a time. While
-someone else is signed in there, signing in or creating an account is
-refused until they sign out. The desktop app and the `cohort` command on
-the same computer share one sign-in.
+Only one person can be signed in to Cohort on a computer at a time. While
+someone else is signed in, you cannot sign in or create an account there
+until they sign out. The desktop app and the `cohort` command on the same
+computer share one sign-in.
 
-People can take turns. Each person who signed in there has a machine of
-their own, and nothing of one is shown to the other. Cohort marks such a
-machine with an amber badge, **Multiple accounts on this computer**, beside
-its name and on its Overview, and lists it under Security on your Overview.
-It blocks nothing. On the computer itself, **Remove other accounts** takes
-every other person's machine off it and deletes what they kept there.
+People can take turns. Each person who signs in gets a separate machine in
+Cohort, and nobody sees the other's.
+
+Cohort marks such a machine with an amber badge, **Multiple accounts on
+this computer**, beside its name and on its Overview. It is also listed
+under Security on your Overview. The badge blocks nothing.
+
+On the computer itself, **Remove other accounts** removes every other
+person's machine from it and deletes what they kept there.
 
 ## The cohort command
 
-`cohort login` prints a link: open it on any device where you are signed
-in and approve. See [the CLI](/docs/cli/).
+Run `cohort login`. It prints a link. Open the link on any device where
+you are signed in, and approve. See [the CLI](/docs/cli/).

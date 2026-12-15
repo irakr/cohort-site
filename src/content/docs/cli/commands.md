@@ -1,122 +1,175 @@
 ---
 title: Commands
-description: Every cohort command by topic, from collaborations and sharing to logs, events, asks, comments, agents and questions.
+description: Every cohort command, grouped by task, with examples.
 ---
 
-Each command below acts in the current collaboration unless it says
-otherwise, or in the one `-c` / `--collab` names (see
-[The current collaboration](/docs/cli/#the-current-collaboration)). An
-artifact is named by its id (`a-...`, or `a-.../<file>` for a file inside a
-shared folder), by its path on this machine, or by the name the
-collaboration sees where only one artifact answers to it. Everything that
-lets something out asks first (see
-[Confirmations](/docs/cli/#confirmations)); `--json` prints the hub's own
-records.
+## Before you start
+
+**Collaboration.** Most commands work in the current collaboration. Use
+`-c` or `--collab` to name another one, by its id or its name. See
+[The current collaboration](/docs/cli/#the-current-collaboration).
+
+**Artifacts.** An artifact is anything you share: a file, a folder, a log,
+a window. Name it in one of these ways:
+
+- its id: `a-3f9c0e12ab45cd67`
+- a file inside a shared folder: `a-3f9c0e12ab45cd67/src/main.rs`
+- its path on this machine (for your own)
+- its name, if only one artifact has that name
+
+**How long.** Commands that take a length (`-f` or `--for`, `lasts`)
+accept `15m`, `1h`, `1d`, `1w`, any number with `m`, `h`, `d` or `w` up to
+a year, or `until-unshared`.
+
+**Asking first.** Commands that send something out ask first. Add `-y` to
+answer yes. See [Confirmations](/docs/cli/#confirmations). Add `--json` to
+any command to get the hub's records as JSON.
+
+## Your account and devices
+
+```sh
+cohort devices                    # your machines and browsers, with their sign-ins
+cohort devices let-in <id>        # let in a device that waits for this one's yes
+cohort devices deny <id>          # refuse it; its sign-in ends
+cohort devices remove <id>        # its sign-ins end and it leaves your realm
+cohort devices history            # every sign-in and what followed, kept for good
+cohort password                   # set a new password; your other devices stay signed in
+cohort recovery-key               # save a recovery key, shown once
+```
+
+`devices remove` also makes a new realm key for the devices you keep.
+
+### Passkeys and authenticator apps
+
+```sh
+cohort factors                    # your passkeys and authenticator apps
+cohort factors add-app            # shows the app's secret, then asks for its first code
+cohort factors add-passkey        # made in a browser
+cohort factors remove <id>
+```
+
+`add-app` and `add-passkey` take `--name NAME`. The defaults are
+"Authenticator app" and "Passkey".
+
+### API keys
+
+API keys let your own programs call [the realm's API](/docs/api/).
+
+```sh
+cohort keys                                   # your API keys and signed-in apps
+cohort keys new "my script"                   # shown once
+cohort keys new "backup" --read-only --source c-1a2b3c4d5e --days 90
+cohort keys revoke <id>                       # a key is refused, or an app signed out
+```
+
+| Flag | Meaning | Default |
+| --- | --- | --- |
+| `--read-only` | No `save`, `append` or `start`. | Off |
+| `--source` | Only this source, by its id from `cohort sources`. Repeat for more. | Every source |
+| `--days` | How long the key lasts, 1 to 365 days. | 30 |
+
+A key reaches what your realm's API settings allow. The settings are the
+same for every key. `--read-only` and `--source` only make a key reach
+less.
+
+### Machines
+
+```sh
+cohort machines                           # every machine you are signed in on
+cohort machines about <id>                # what is shared from it, who reads it, what happened (30 days)
+cohort machines alarms <id>               # its alarms not yet turned off, and those of the last week
+cohort machines lock <id> everything      # what it accepts from your other devices
+cohort machines end <id>                  # sign it out
+cohort machines remove-others             # remove every other account's machine from this computer
+```
+
+`cohort machines` shows each machine's id, name, system, Cohort version,
+state, sign-in, when it was last seen, and how many shares it has.
+
+`machines lock` takes `everything`, `logs` (logs and windows only) or
+`nothing`. The machine applies it as an order. From another device, it
+needs a passkey.
+
+`machines remove-others` runs on this computer, signed in. It removes the
+other accounts' machines from it and deletes what they kept here. Each
+person is told, but not by whom.
 
 ## Collaborations
 
-A collaboration is where you work with people: who is in it, what each of
-you shares there, asks, the conversation and comments. You are its host
-when you make it. You bring people in when you make it or later.
+A collaboration is where you work with other people. You are the host of
+a collaboration you make.
 
 ```sh
-cohort collabs                          # the collaborations you are in
-cohort collabs --search nginx           # those whose title, host or members say it
-
-cohort collab show [<collaboration>]    # the brief, the people, what is shared by whom with whom
-cohort collab create -t "Payment timeouts" [-d <brief>] [-i sam,alex]   # with these people in it
-cohort collab edit [<collaboration>] [-t <title>] [-d <brief>]          # host
-cohort collab leave [<collaboration>]   # asks first
+cohort collabs                                    # the collaborations you are in
+cohort collabs --search nginx                     # only those whose title, host or members match
+cohort collab show                                # the current one: brief, people, what is shared
+cohort collab create -t "Payment timeouts" -d "Why checkout is slow" -i sam,alex
+cohort collab leave                               # every share you hold or gave in it ends
 ```
+
+`collabs` shows each collaboration's id, status, whether you are host or
+member, title, host, when it was opened, who has it open now, and its
+members by name.
+
+`collab show` lists each shared file by the id that `read` and `comment`
+take. `collab show`, `edit`, `leave`, `invites`, `link` and `archive` work
+on the current collaboration if you do not name one. `invite`, `remove`
+and `host` take `-c` to name another.
 
 For the host:
 
 ```sh
-cohort collab invite <username, id or email> [-c <collaboration>]   # an address with no account gets a link
-cohort collab invites [<collaboration>]               # its links, whom each is for, its state
-cohort collab link [<collaboration>] [--for <email>]  # a new link: an address's, once in 7 days; anyone's, 10 times in 7 days
-cohort collab revoke-link <ci-...>
-cohort collab remove <username> [-c <collaboration>]  # asks first
-cohort collab host <username> [-c <collaboration>]    # hand it over; asks first
-cohort collab archive [<collaboration>]               # asks first
-cohort collab restore <collaboration>
+cohort collab edit -t "New title" -d "New brief"  # what you leave out stays as it is
+cohort collab invite sam                          # by username, member id or email
+cohort collab invite sam@example.com              # an address with no account gets a link
+cohort collab invites                             # its links, who each is for, and their state
+cohort collab link                                # a new link anyone can use
+cohort collab link --for sam@example.com          # a new link for one address
+cohort collab revoke-link ci-4b5c6d7e8f
+cohort collab remove sam                          # every share sam held or gave here ends
+cohort collab host alex                           # make alex the host
+cohort collab archive
+cohort collab restore "Payment timeouts"
 ```
 
-`collab show` names each file by the artifact id `read` and `comment`
-take. `invite` asks first when the collaboration has shares made to
-everyone in it, and names them: whoever comes in sees those at once.
-`archive` sets a collaboration aside: every share and link into it ends,
-and its people still read what was said. `restore` brings it back as it
-was, with its people and its items; what ended stays ended.
+- A link for one address lets that address in once, within 7 days. A link
+  for anyone works 10 times, within 7 days.
+- `invite` asks first if something is shared with everyone in the
+  collaboration, and lists it. The new person sees it at once.
+- `archive` sets a collaboration aside. Every share and link into it
+  ends. Its people can still read what was said.
+- `restore` brings it back with its people and items. What ended stays
+  ended.
 
-`collabs` shows each collaboration's id and status, whether you host it,
-its title and host, when it was made, who has it open now, and its members
-by name.
-
-## Items of a collaboration
+## Share files and folders
 
 ```sh
-cohort unshare <artifact> [-c <collaboration>]   # nobody else reads it; it stays in the collaboration; asks first
-cohort delete <artifact> [-c <collaboration>]    # out of that collaboration, with every share of it there; asks first
+cohort share [options] <path>...
 ```
-
-What you share in a collaboration is an item of it, there from its first
-share. A share says who reads it, under which mask, and until when. When
-it runs out or you unshare it, the item stays in the collaboration, yours
-alone again, to be shared again. `unshare` is refused for an item shared
-with nobody. `delete` takes the item out of the collaboration; deleted
-from the last collaboration it is in, it is put away, and sharing it again
-brings it back. An artifact is one artifact in every collaboration it is
-shared in.
-
-## Sharing files and folders
-
-```sh
-cohort share [-c <collaboration>] [-t a,b | --everyone] [-f 4h] [--keep]
-             [--template <name> | -l a-b] [--reach listing|tree]
-             [--description <words>] <path>...
-```
-
-| Flag | Meaning | When left out |
-|---|---|---|
-| `-c`, `--collab` | the collaboration to share into, by its id or its name | the current collaboration; with `--to` and no collaboration said, a new collaboration |
-| `-t`, `--to` | who it is for, by username, member id or email address, comma separated; with a collaboration said, each must be in it | everyone in the collaboration, including whoever comes in later |
-| `--everyone` | everyone in the collaboration, said explicitly | |
-| `-f`, `--for` | how long it lasts: `15m`, `1h`, `1d`, `1w`, any number and `m`, `h`, `d` or `w` up to a year, or `until-unshared` | `1h` |
-| `--keep` | allow download: a download share beside the view, on the same terms | view only |
-| `--template` | a file: the mask it is served under, by name (of the file's kind) or id | the kind's default: Safe default for a text or a PDF, Show everything for an image |
-| `-l`, `--lines a-b` | a text file: only these lines leave; repeatable | |
-| `--reach` | a folder: `listing` (names only, files locked until asked for) or `tree` (every file whole) | `listing` |
-| `--description` | your own words on it, one line, read by everyone it reaches | |
 
 Examples:
 
 ```sh
-cohort share ./deploy/                          # the current collaboration, everyone, an hour
+cohort share ./deploy/                               # the current collaboration, everyone, 1 hour
 cohort share -c "Payment timeouts" -t sam,alex -f 2h ./app.log
-cohort share -t sam -l 40-80 ./notes.md
+cohort share -t sam -l 40-80 ./notes.md              # only lines 40 to 80
 cohort share ./plan.pdf --description "Q3 plan, draft"
-cohort share app.log --to alex,maya@example.com --keep   # no collaboration said: a new collaboration
+cohort share app.log --to alex,sam@example.com --keep   # no collaboration named: a new one
 ```
 
-A video or a sound file (`.mp4`, `.mov`, `.mp3`, `.wav`, ...) is shared as
-media: played whole in the app, with no mask, and never read as text, so
-`--template` and `-l` do not apply to it. A file named as a log (`.log`,
-`.out`, `.err`) is shared as a log, under a log's masks (see
-[Following a log file](#following-a-log-file)).
+| Flag | Meaning | If left out |
+| --- | --- | --- |
+| `-c`, `--collab` | The collaboration to share into, by id or name. | The current collaboration. With `--to` and no collaboration, a new one. |
+| `-t`, `--to` | Who it is for: usernames, member ids or emails, comma separated. In a collaboration, each must be a member. | Everyone in the collaboration, including people who join later. |
+| `--everyone` | Everyone in the collaboration, said on purpose. | |
+| `-f`, `--for` | How long it lasts. | `1h` |
+| `--keep` | Also let them download it, on the same terms. | View only |
+| `--template` | For a file: the mask, by name (for the file's kind) or id. | Safe default for text and PDFs, Show everything for images |
+| `-l`, `--lines` | For a text file: only these lines are sent, for example `40-80`. Repeat for more. | The whole file |
+| `--reach` | For a folder: `listing` (names only; each file locked until asked for) or `tree` (every file whole). | `listing` |
+| `--description` | A line about it that everyone it reaches can read (200 characters at most). | |
 
-With `--to` and no collaboration said (no `-c`, `COHORT_COLLAB` or
-`cohort use`), `share` opens a collaboration titled by the first path's
-name, with the people named in it, and shares the paths with the
-collaboration. An address with no account gets a link bound to it, printed
-after the share; whoever has an account is in the collaboration at once
-and told. A step that fails once the collaboration is open deletes the
-collaboration and says that nothing was shared. With neither a
-collaboration nor `--to`, the one open collaboration you are in is used,
-as for every command.
-
-Before anything reaches the hub, `share` shows what is about to happen and
-asks:
+Before anything reaches the hub, `share` shows what will happen and asks:
 
 ```text
 Share into co-0a1b2c3d4e "Payment timeouts" (the current collaboration)
@@ -124,43 +177,166 @@ for       everyone in the collaboration (sam, alex) and whoever joins later
 lasting   1h
 download  view only
 
-NAME     KIND    WHAT LEAVES                                   PATH
-deploy   folder  names only; each file locked until asked for  /home/maya/deploy
-app.log  file    the whole file, under its kind's default mask /home/maya/app.log
+NAME     KIND    WHAT LEAVES                                    PATH
+deploy   folder  names only; each file locked until asked for   /home/sam/deploy
+app.log  file    the whole file, under its kind's default mask  /home/sam/app.log
 Share? [y/N]
 ```
 
-A folder shared with `--reach tree` says `EVERY FILE WHOLE` and how many
+A folder shared with `--reach tree` shows `EVERY FILE WHOLE` and how many
 files that is.
 
-Each path becomes an artifact the way the app makes one: the hub gets an
-id and a name, never the path. Safe default, a file's default mask, hides
-secrets such as keys and tokens before anything leaves the machine (see
-[Masks](/docs/masks/)). A path already shared is the same artifact again.
+What happens when you share:
+
+- Each path becomes an artifact, as in the app. The hub gets an id and a
+  name, never the path.
+- Safe default, the default mask for a file, hides secrets such as keys
+  and tokens before anything leaves the machine. See [Masks](/docs/masks/).
+- Sharing a path that is already shared uses the same artifact again.
+- A video or sound file (`.mp4`, `.mov`, `.mp3`, `.wav` and so on) is
+  shared as media: it plays whole in the app, with no mask. `--template`
+  and `-l` do not apply to it.
+- A file named like a log (`.log`, `.out`, `.err`) is shared as a log,
+  under a log's masks. See [Follow a log file](#follow-a-log-file).
+
+**Sharing into a new collaboration.** With `--to` and no collaboration
+(no `-c`, no `COHORT_COLLAB`, no `cohort use`), `share` makes a new
+collaboration named after the first path, with those people in it.
+People with an account are added at once and told. An address with no
+account gets its own link, printed after the share. If a step fails after
+the collaboration is made, the collaboration is deleted and nothing is
+shared. With neither a collaboration nor `--to`, your only open
+collaboration is used, as for every command.
+
+### See and name what you share
 
 ```sh
-cohort shares [-c <collaboration>]           # everything you share now
-cohort rename <artifact> "<name>"            # its one name, in every collaboration; the file keeps its own
-cohort description <artifact> "<words>"      # your words on it, read by everyone it reaches; "" takes them away
+cohort shares                                   # everything you share now
+cohort shares -c "Payment timeouts"             # only in one collaboration
+cohort rename <artifact> "Build log"            # its name, in every collaboration
+cohort description <artifact> "Nightly build"   # a line about it; "" removes it
+cohort description <artifact>                   # show the current one
 ```
 
-`shares` lists every live share of yours in your open collaborations, one
-row each:
+`rename` changes the name people see. The file itself keeps its own name.
+
+`shares` (and `share`, for what it just shared) prints one row per share:
 
 | Column | Meaning |
-|---|---|
-| ARTIFACT | the id `unshare` and `delete` take |
+| --- | --- |
+| ARTIFACT | The id that `unshare` and `delete` take |
 | KIND | file, folder, log, traffic, capture, window, download, device |
-| NAME | the name the collaboration sees |
-| COLLABORATION | where it is shared |
-| FOR | everyone in the collaboration, or the members named |
-| ACCESS | a folder's reach (names only, everything); a file's mask; view only for a window or a live log |
-| LEFT | time until the share ends |
-| VIEWING | who has it on screen right now |
-| SERVED | this machine, another of your machines, or the app |
-| PATH | where it is on this machine; shown here only, never sent |
+| NAME | The name people see |
+| COLLABORATION | Where it is shared |
+| FOR | Everyone in the collaboration, or the people named |
+| ACCESS | A folder's reach (names only, everything), a file's mask, or view only for a window or live log |
+| LEFT | Time until the share ends |
+| VIEWING | Who has it open right now |
+| SERVED | This machine, another of your machines, or the app |
+| PATH | Where it is on this machine. Shown here only, never sent. |
 
-`cohort share` prints the same rows for what it just shared.
+## Change a share
+
+Each command takes an artifact id or a path on this machine.
+
+```sh
+cohort access <artifact> -t sam,alex          # only these people
+cohort access <artifact> --everyone           # everyone in the collaboration
+cohort lasts <artifact> 1d                    # how long it lasts, from now
+cohort lasts <artifact> until-unshared        # until you unshare it or the collaboration is archived
+cohort hide-comments <artifact> --from sam    # sam no longer sees its comments, except his own
+cohort hide-comments <artifact> --from sam --show   # sam sees them again
+cohort reach <folder> tree                    # every file whole
+cohort reach <folder> listing                 # names only again
+cohort unshare <artifact>                     # nobody else can read it; it stays in the collaboration
+cohort delete <artifact>                      # out of the collaboration, with all its shares there
+```
+
+- `access`, `lasts` and `hide-comments` need `-c` only when the artifact is
+  shared in more than one collaboration.
+- Changes that share more ask first: `access` adding people, `lasts` for
+  longer, and `reach ... tree` (which lists the files that start being
+  sent). `reach ... listing`, a shorter time, and removing people happen at
+  once.
+- What your own agents read of your items has no end. Only a share with
+  other people has a length.
+
+**Items.** Once you share something in a collaboration, it is an item
+there. A share says who can read the item, under which mask, and until
+when. When a share runs out or you unshare it, the item stays in the
+collaboration, readable by you alone, and you can share it again.
+
+- `unshare` is refused for an item that is not shared with anyone.
+- `delete` takes the item out of the collaboration. Deleted from the last
+  collaboration it is in, it is put away. Sharing it again brings it back.
+- One artifact is the same artifact in every collaboration it is shared in.
+
+## Masks, templates and filters
+
+A share's mask decides what of a file is sent. A mask is a set of filters.
+You start it from a template (a saved mask, Cohort's or yours) or pick
+filters yourself (Custom). Each mask and filter is for one kind of file:
+text, PDF or image. See [Masks](/docs/masks/).
+
+```sh
+cohort mask show <artifact>                                # every share of it and its mask, by reader
+cohort mask set 12 --template "Safe default"               # 12 is the ASK number from mask show
+cohort mask set 12 --filters <id>,<id> -l 1-40 --for <reader>
+cohort mask try ./notes.txt --template "Hide secrets"      # what would be sent from a text file here; nothing is sent
+```
+
+- `mask set` takes the share's number from the ASK column of `mask show`.
+- `--for` sets the mask for one reader (a person the share reaches, or one
+  of your agents), by the id in the READER column. Repeat it for more.
+  Without `--for`, it sets the share's own mask. For a share to the whole
+  collaboration, that is the mask for new readers.
+- `-l` sends only those lines of a text file.
+- `mask set` asks first.
+
+Templates (saved masks):
+
+```sh
+cohort template list                            # Cohort's and yours
+cohort template list --artifact log
+cohort template list -k pdf
+cohort template show "Safe default"
+cohort template new "Team notes" -k text --filters <id>,<id>
+cohort template edit "Team notes" --filters <id>,<id> --rename "Notes"
+cohort template delete "Notes"                  # shares made from it keep their filters
+```
+
+- `--artifact` is `file`, `log` or `traffic`. `-k` (`--kind`) is `text`,
+  `pdf` or `image`. For `template new`, the defaults are `file` and
+  `text`, and the kind cannot change later.
+- A template's name is looked up within the file's kind. If several kinds
+  have that name, add `-k`.
+- A share copies a template's filters. Changing the template later does
+  not change the share.
+
+Filters:
+
+```sh
+cohort filter list                              # Cohort's and yours
+cohort filter new "Order ids" --find "ORD-[0-9]+" --becomes "order-{n}"
+cohort filter new "Client name" --find "Acme Ltd" --exact --ignore-case --whole-word
+cohort filter new "Errors only" --find "ERROR" --lines
+cohort filter edit "Client name" --exact false --rename "Client"
+cohort filter delete "Client"                   # only if nothing uses it
+```
+
+| Flag | Meaning |
+| --- | --- |
+| `--find` | What it finds: a pattern, or exact text with `--exact`. |
+| `--exact` | Treat `--find` as plain text, not a pattern. |
+| `--ignore-case` | Upper and lower case match alike. |
+| `--whole-word` | Only whole words, never part of a longer word. |
+| `--becomes` | What a match becomes. `order-{n}` numbers them. Without it, the marker `********`. |
+| `--lines` | Keep only the lines it finds, instead of hiding what it finds. Text only. |
+| `--artifact`, `-k` | What it works on, as for templates. Default: a text file. |
+
+`filter edit` takes `--find`, `--becomes`, `--rename`, and `--exact`,
+`--ignore-case` and `--whole-word` with `true` or `false`. Editing a
+filter changes it for every share that uses it.
 
 ## Your sources
 
@@ -168,619 +344,741 @@ Your sources are your machines that run Cohort, your cloud accounts and
 your uploads.
 
 ```sh
-cohort sources                                 # each machine and cloud account of yours, here or away
-cohort browse <source> [~ | / | <folder id>]   # one folder: its home (a Drive's My Drive), its top, or one a listing gave
-cohort find <name> [--source <source>]         # a file or folder by its name, or the end of its path (project/.env)
-cohort connect gdrive                          # connect a Google Drive: its sign-in page printed, and waited for
-cohort disconnect <c-id>                       # end a cloud connection: its sign-in revoked, its shares ended (asks first)
-
-cohort connections                             # each source, its display name, whom it is shown to, what is shared now
-cohort connections about <c-id>                # one source: what is shared from it, who reads it, what happened
-cohort connections rename <c-id> "<name>"      # its display name; "" goes back to its default (Source 1)
-cohort connections show <c-id> --to <person>   # show it to one person, in every collaboration
-cohort connections show <c-id> --to <person> --hide
-cohort connections agents <c-id> [--agent <agent>] [--visible on|off|follow] [--search off|home|whole|follow]
+cohort sources                                # each machine and cloud account, here or away
+cohort browse "Work laptop"                   # its home folder (a Drive's My Drive)
+cohort browse "Work laptop" /                 # its top folder
+cohort browse "Work laptop" <folder id>       # a folder from an earlier listing
+cohort find plan.md                           # by name, or the end of a path: project/.env
+cohort find plan.md --source "Work laptop"
+cohort connect gdrive                         # connect Google Drive: prints its sign-in page and waits
+cohort disconnect <c-id>                      # sign-in revoked, its shares end
 ```
 
-Anyone you share with reads whose an artifact is and nothing of where it
-comes from. Shown to a person, a source reads by its display name for
-everything shared with them from it, in every collaboration, and for their
-agents with them, until you take it back. Nothing tells them; the
-collaboration's Activities say it to the two of you.
+### Connections
 
-`connections agents` sets what your agents learn of a source and may do
-there: whether they know it is there, and how far they look (a path tried,
-its folders listed and a search: nowhere, in home alone, or over the whole
-machine). Without `--agent` it is for all of them; with one, it is for that
-agent over that, and `follow` gives it back to the source's setting. With
-nothing to change, it shows them.
-
-### Labels and your artifacts
+Each connection is one source: a machine's files, your uploads, or a
+cloud account.
 
 ```sh
-cohort artifacts [--label <name>] [--kind file|folder|log|traffic|events|screen|media]
-                 [--source <source>] [--shared] [--name <part>]
-cohort label <label> <artifact>... [--colour red|orange|yellow|green|blue|purple|gray|none]
-cohort unlabel <label> <artifact>...
-cohort labels                                  # the colour labels and yours, with how many carry each
-cohort labels rename <label> <name>
-cohort labels colour <label> <colour>
-cohort labels delete <label>                   # off every artifact; the artifacts stay (asks first)
+cohort connections                                    # each one, its display name, who sees it, what is shared now
+cohort connections about <c-id>                       # what is shared from it, who reads it, what happened (30 days)
+cohort connections rename <c-id> "Office desktop"     # its display name; "" goes back to the default (Source 1)
+cohort connections show <c-id> --to sam               # sam sees its display name
+cohort connections show <c-id> --to sam --hide        # take it back
 ```
 
-Labels are yours alone: kept sealed in your private store, read by your
-devices and never by the hub. `artifacts` is filtered on this machine. The
-seven colour labels are always there and never renamed. See
-[Labels](/docs/labels/).
+People you share with see who shared something, and nothing about where
+it comes from. If you show a source to a person, they see its display
+name on everything shared with them from it, in every collaboration (and
+so do their agents), until you take it back. They are not told. The
+collaboration's Activities tells the two of you.
 
-## Changing a share
-
-Every command here takes an artifact id (`a-...`, or `a-.../<file>` for a
-file inside a shared folder) or the path on this machine:
+### What your agents can do in a source
 
 ```sh
-cohort access <artifact> -t sam,alex             # only these members
-cohort access <artifact> --everyone              # everyone in the collaboration
-cohort lasts <artifact> 1d                       # how long it lasts, from now
-cohort lasts <artifact> until-unshared           # until you stop sharing it or the collaboration is archived
-cohort hide-comments <artifact> --from sam       # keep its comments from sam, all but his own
-cohort hide-comments <artifact> --from sam --show   # give them back
-cohort reach <folder> tree                       # every file whole
-cohort reach <folder> listing                    # names only again
-cohort unshare <artifact>                        # nobody else reads it; it stays in the collaboration
-cohort delete <artifact>                         # out of this collaboration, with every share of it here
+cohort connections agents <c-id>                                  # show the settings
+cohort connections agents <c-id> --visible on --search home       # for all your agents
+cohort connections agents <c-id> --agent reviewer-1 --search follow
 ```
 
-`access`, `lasts` and `hide-comments` need `-c <collaboration>` only when
-the artifact is shared in more than one collaboration. Whatever lets more
-out (`access` adding people, `lasts` longer, `reach ... tree`, which names
-the files that start leaving) shows what changes and asks first;
-`reach ... listing`, a shorter time and taking people away are done at
-once. What your own agents read of an item has no end: only a share with
-other people says how long it lasts.
+| Flag | Values | Meaning |
+| --- | --- | --- |
+| `--visible` | `on`, `off`, `follow` | Whether your agents know the source is there. |
+| `--search` | `off`, `home`, `whole`, `follow` | How far they look (try a path, list folders, search): nowhere, in the home folder only, or the whole machine. |
+| `--agent` | an agent's name or id | Set it for one agent, on top of the setting for all. |
 
-### Masks, templates and filters
+`follow` sets an agent back to the source's setting.
 
-What of a file leaves is its share's mask: a set of filters, copied from a
-mask (also called a template) or your own (Custom). Each mask and filter
-is for one kind of file: text, PDF or image. See [Masks](/docs/masks/).
+## Labels and your artifacts
 
 ```sh
-cohort mask show <artifact>                      # every share of it with its mask, by reader
-cohort mask set <share> --template "Safe default" [-l 1-40] [--for <reader>]...
-cohort mask set <share> --filters <id>,<id> [-l 1-40] [--for <reader>]...
-cohort mask try ./notes.txt --template "Hide secrets"   # what a mask would let out of a text here; nothing is sent
-
-cohort template list [--artifact file|log|traffic] [-k text|pdf|image]
-cohort template show <name> [--artifact ...] [-k ...]
-cohort template new <name> [--artifact file] [-k text|pdf|image] --filters <id>,<id>
-cohort template edit <name> [--filters <id>,<id>] [--rename <name>]
-cohort template delete <name>                    # shares copied from it keep their filters; asks first
-
-cohort filter list [--artifact file|log|traffic] [-k text|pdf|image]
-cohort filter new <name> --find <pattern> [--exact] [--ignore-case] [--whole-word]
-                  [--becomes "order-{n}" | --lines] [--artifact file] [-k text|pdf|image]
-cohort filter edit <name> [--find ...] [--exact true|false] [--ignore-case true|false]
-                   [--whole-word true|false] [--becomes ...] [--rename <name>]
-cohort filter delete <name>                      # only one nothing switches on; asks first
+cohort artifacts                              # your own artifacts
+cohort artifacts --label Taxes --kind file --shared
+cohort artifacts --source "Work laptop" --name report
+cohort label Taxes <artifact>...              # ids, or paths on this machine
+cohort label Taxes <artifact> --colour green
+cohort unlabel Taxes <artifact>...
+cohort labels                                 # the colour labels and yours, with how many use each
+cohort labels rename Taxes "Taxes 2026"
+cohort labels colour "Taxes 2026" blue
+cohort labels delete "Taxes 2026"             # removed from every artifact; the artifacts stay
 ```
 
-`mask set` takes the share's number from the ASK column of `mask show`.
-With `--for` it sets the mask one reader reads under (a person the share
-reaches, or an agent of yours), repeatable; without it, the share's own
-mask (for a share to the collaboration, its new readers'). It asks first.
-`-l` lets only those lines of a text file leave. A mask's name resolves
-within the file's kind; where several kinds have it, `-k` says which.
+- `--kind` is one of `file`, `folder`, `log`, `traffic`, `events`,
+  `screen`, `media`.
+- `--colour` is `red`, `orange`, `yellow`, `green`, `blue`, `purple`,
+  `gray` or `none`.
+- Labels are yours alone. They are kept sealed in your private store, read
+  by your devices and never by the hub. `artifacts` filters on this
+  machine.
+- The seven colour labels always exist and cannot be renamed.
 
-A filter finds a pattern, or with `--exact` the exact text. What it finds
-becomes the marker `********`, or with `--becomes "order-{n}"` a numbered
-name; with `--lines` it keeps only the lines it finds (a text's alone).
-Editing a filter changes it for every share that switches it on. A mask is
-copied, never followed: a share copied from one keeps its filters when the
-mask changes.
+See [Labels](/docs/labels/).
 
-## Sharing an app window
+## Share an app window
 
 ```sh
-cohort windows                                   # this machine's app windows
-cohort share-window grafana                      # a part of its app name or title, or its id (w-...)
+cohort windows                          # this machine's app windows
+cohort share-window grafana             # part of its app name or title, or its id (w-...)
 cohort share-window w-40 -t sam -f 1h
-cohort stop <artifact>                           # stop sending it now, from any machine of yours
+cohort stop <artifact>                  # stop sending it now, from any of your machines
 ```
 
-A window is an item, like a file: `share-window` makes it a window item and
-shares it, and `unshare` and `delete` take it by the id it was shared
-under. The collaboration learns the app's name, never the window's title.
-Its share lasts as long as you say, but nothing is captured or sent while
-nobody has it open: when somebody opens it, this machine starts sending
-it, and it stops 30 seconds after the last one closes it. While the window
-is closed or this machine is off, it is not available. After its app
-restarts, the window of the same app and title is found again.
+`share-window` takes `-c`, `-t`, `--everyone` and `-f` (default `1h`), as
+`share` does.
 
-The window is mirrored live, view only, as the app mirrors one: nobody can
-type or click into it. A window is pixels, and pixels are not masked:
-everything on it is seen as it is, so the summary says so and asks first.
-Before that, the command checks it can capture the window at all. It needs
-you logged in to this machine's desktop: over SSH there are no windows. On macOS
-the capture needs the Screen Recording permission for your terminal app
-(System Settings, Privacy & Security, Screen Recording); after allowing it,
-open a new terminal.
+- A window is an item, like a file. `unshare` and `delete` take the id it
+  was shared under.
+- People see the app's name, never the window's title.
+- It is shown live and view only. Nobody can type or click in it.
+- A window is not masked: everything on it is seen. The summary says so
+  and asks first.
+- Nothing is captured or sent while nobody has it open. When someone opens
+  it, this machine starts sending. It stops 30 seconds after the last
+  person closes it.
+- While the window is closed or the machine is off, it is not available.
+  After its app restarts, the window with the same app and title is found
+  again.
+- `cohort stop` stops sending now. Whoever has it open is told. Its shares
+  stay.
 
-`cohort stop` stops sending it now: whoever has it open is told it
-stopped, and its shares stand.
+Before sharing, the command checks that it can capture the window:
 
-`cohort serve` sends it, as it serves files: one capture per window,
-sharper when the connection allows, and nothing at all while nobody has it
-on screen. It stops when the share ends or is unshared. `cohort serve` must
-have been started in a terminal on that desktop (see
-[With the desktop app](/docs/cli/serve/#with-the-desktop-app)). See also
-[Screens](/docs/screens/).
+- You must be logged in to this machine's desktop. Over SSH there are no
+  windows.
+- `cohort serve` must have been started in a terminal on that desktop
+  (see [With the desktop app](/docs/cli/serve/#with-the-desktop-app)).
+- On macOS, your terminal app needs the Screen Recording permission
+  (System Settings, Privacy & Security, Screen Recording). Open a new
+  terminal after allowing it.
+
+`cohort serve` sends one capture per window, sharper when the connection
+allows. See also [Screens](/docs/screens/).
 
 ## Logs and traffic
 
-A log or traffic read live is anything that flows: a file followed as it
-is written, a template's system log, a packet capture, a command's output.
-It is read under the masks of its kind. See [Logs](/docs/logs/).
+A live log or traffic is anything that keeps coming: a file followed as
+it is written, a system log from a template, a packet capture, or a
+command's output. It is read under the masks of its kind. See
+[Logs](/docs/logs/).
 
 ```sh
-cohort templates [-m <machine>]                  # a machine's templates, ready ones first
-cohort test /var/log/app.log [--mask NAME]
-cohort test --template service-log --set unit=nginx.service [-m build-server]
-cohort test -- tail -f build.log                 # a command
-cohort new log /var/log/app.log [-t sam] [--mask NAME] [-f 1h] [--keep]
+cohort templates                                  # this machine's templates, ready ones first
+cohort templates -m build-box                     # another machine of yours
+cohort test /var/log/app.log                      # first lines through Safe default; nothing shared
+cohort test --template service-log --set unit=nginx.service -m build-box
+cohort test -- tail -f build.log                  # a command
+cohort new log /var/log/app.log -t sam --mask "Safe default" -f 1h --keep
 cohort new traffic --template packet-capture --set interface=en0
-cohort new log --setup "Web errors" [-n NAME]
-cohort follow <artifact> [--since-start] [--save FILE]
+cohort new log --setup "Web errors" -n "Web errors"
+cohort follow <artifact>                          # print lines as they come; Ctrl-C ends it
 cohort about <artifact>
-cohort artifacts --kind log                      # yours, by kind
+cohort artifacts --kind log                       # yours
 ```
 
-What it reads is said one way for `test`, `new` and `answer`: a file,
-`--template <id>` with `--set name=value`, `--setup <name>` (one of yours,
-below), or after `--` a command and its arguments, run with no shell. A
-command you write is checked first: one that would write or change the
-system is refused, and it runs held by the machine's sandbox. `-m` names
-another machine of yours that reads it; there, it is asked of that machine
-in a request this device signs. `-n` names it. `new` says what it makes,
-`log` or `traffic`, and refuses a source that reads the other. It is
-shared as it is made, with the same `-c`, `-t`, `--everyone`, `-f` and
-`--keep` as `share`, under `--mask` (Safe default unless said).
+**What it reads.** `test`, `new log`, `new traffic` and `answer` take the
+source the same way, one of:
 
-`test` prints the first lines the source reads, through the mask a share
-would be under (`--mask`, Safe default unless said), as a reader would be
-sent them: what it is, its machine, the mask and its format on stderr, the
-lines on stdout. Nothing is shared and nothing reaches the hub but the
-mask's name.
+- a file path,
+- `--template <id>` with `--set name=value` for each value,
+- `--setup <name>`, one of your [setups](#setups),
+- `--` followed by a command and its arguments, run with no shell.
 
-`follow` prints its lines as they come, under your share's mask, until
-Ctrl-C; `--since-start` begins with the lines the hub holds (up to 2,000).
-`follow --save` writes what is read to a file in place of the terminal:
-the lines as sent, or its raw bytes where they are on. Only its holder, or
-a reader its holder let keep it (`new --keep`), saves one.
+A command you write is checked first. One that would write to or change
+the system is refused. It runs inside the machine's sandbox.
 
-`about` says what the hub holds of it (lines, from when to when, lines a
-second), whether its machine sends it now, how far back it reaches (its
-source's own past, or what its machine keeps), who reads it now, its live
-watches and who read it before, each read with its lines, its mask (to its
-holder) and a query's words. To its holder it names everyone; to anyone
-else, themselves and their own agents.
+| Flag | Meaning |
+| --- | --- |
+| `-m`, `--machine` | Another of your machines reads it, by name. A command is sent there as a request this device signs. |
+| `-n`, `--name` | The name people see. Default: the file's, template's or program's. |
+| `--mask` | The mask, by name or id. Default: Safe default. |
+| `-c`, `-t`, `--everyone`, `-f`, `--keep` | Where and with whom it is shared, as for `share`. `-f` defaults to `1h`. |
+
+`new log` and `new traffic` refuse a source that reads the other kind.
+Both share it as soon as it is made, and ask first.
+
+**test** prints the first lines the source reads, through the mask a
+share would use, as a reader would get them. What it is, its machine, the
+mask and its format go to stderr. The lines go to stdout. Nothing is
+shared, and the hub gets only the mask's name.
+
+**follow** prints lines as they come, under your share's mask, until
+Ctrl-C.
+
+- `--since-start` starts with the lines the hub holds (up to 2,000).
+- `--save FILE` writes to a file instead: the lines as sent, or the raw
+  bytes if those are on. Only the holder, or a reader allowed to keep it
+  (`new --keep`), can save.
+
+**about** shows what the hub holds of it (lines, from when to when, lines
+per second), whether its machine is sending now, how far back it goes,
+who reads and watches it now, and who read it before (with lines, mask and
+query). The holder sees everyone. Others see only themselves and their
+own agents.
 
 ### Setups
 
 A setup is a saved configuration: a template with your values, a file, or
-a command, with the output filters and settings the app gave it. It is
-kept sealed in your private store, so the hub cannot read it, and it is
-yours from any machine of yours.
+a command, with its output filters and settings. It is kept sealed in your
+private store, so the hub cannot read it. You can use it from any of your
+machines.
 
 ```sh
-cohort setups                                          # yours
-cohort setups save "Web errors" --template service-log --set unit=nginx.service [-d TEXT]
+cohort setups                                       # yours
+cohort setups save "Web errors" --template service-log --set unit=nginx.service -d "nginx errors"
 cohort setups save "App log" --file /var/log/app.log
 cohort setups save "Build" -- tail -f build.log
-cohort setups delete "Web errors"                      # asks first; what was made from it stays
+cohort setups delete "Web errors"                   # asks first; what was made from it stays
 ```
 
-A setup that runs a command is read only on the machine that reads it,
-held by its sandbox.
+A setup that runs a command runs only on the machine that reads it,
+inside that machine's sandbox.
 
-### Answering an ask for a log or traffic
+### Answer an ask for a log or traffic
 
 ```sh
-cohort answer <ask> [--artifact <a-... or name>] [--mask NAME] [-f 1h] [--note TEXT]
+cohort answer <ask> --artifact <a-... or name> --mask "Safe default" -f 1h --note "Last week's"
 cohort answer <ask> --template service-log --set unit=nginx.service
 ```
 
-One asked for by what it is is answered with one of yours: named with
-`--artifact`, or made now from a file, a template, a setup or a command.
-One asked for by its id is answered with it when nothing else is said.
-`cohort approve` sends such an ask here.
+- An ask for a log by what it is: answer with one of yours, named with
+  `--artifact`, or made now from a file, a template, a setup or a command.
+- An ask for a log by its id: answered with that log when you name
+  nothing else.
+- `answer` takes `-m`, `-n`, `-c` too, and asks first. `cohort approve`
+  sends you here for these asks.
 
-### Following a log file
+### Follow a log file
 
 ```sh
-cohort live <artifact> on|off
+cohort live <artifact> on
+cohort live <artifact> off
 ```
 
-A file named as a log (`.log`, `.out`, `.err`) is shared as a log, read as
-it is: `cohort share ./app.log` makes one, under a log's masks. `live on`
-follows it as it is written, so its readers read it live; `live off` reads
-it as it is again. Its shares, masks and comments stand either way. Only a
-log file on one of your machines is followed; both ask first.
-`cohort follow` stays the reader of what comes.
+A file named like a log (`.log`, `.out`, `.err`) is shared as a log and
+read as it is now. `cohort share ./app.log` makes one, under a log's
+masks. `live on` follows it as it is written, so readers see new lines
+live. `live off` goes back to reading it as it is. Its shares, masks and
+comments stay either way.
+
+Only a log file on one of your machines can be followed. Both ask first.
+`cohort follow` is still how you read the new lines.
 
 ### Raw bytes and history
 
 ```sh
-cohort raw <artifact> on|off [-t sam]
-cohort keep <artifact> on|off
+cohort raw <artifact> on              # every share of it
+cohort raw <artifact> on -t sam       # only the shares to sam
+cohort raw <artifact> off
+cohort keep <artifact> on
+cohort keep <artifact> off
 ```
 
-`raw on` sends a share's raw bytes, unmasked, in place of its lines; `-t`
-names the shares to these members alone, every share of it otherwise. It
-has raw bytes when it follows a file or reads a packet capture. `keep on`
-keeps its history on its machine, so a query reaches its past; `keep off`
-deletes what was kept, and asks first.
+- `raw on` sends the raw bytes, with no mask, in place of lines. Only a
+  followed file or a packet capture has raw bytes. It asks first.
+- `keep on` keeps its history on its machine, so a query can reach its
+  past. `keep off` deletes what was kept, and asks first.
 
 ### Watches
 
+A watch keeps an eye on a live log or traffic and tells you when matching
+lines come.
+
 ```sh
-cohort watch <artifact> [--level error] [--match PATTERN] [--exclude PATTERN] [--filter EXPR]
-             [--minutes N] [--for-agent <agent> --why TEXT]
-cohort watches [--agent <agent>]
+cohort watch <artifact> --level error
+cohort watch <artifact> --match "timed out" --exclude healthcheck --minutes 240
+cohort watch <artifact> --filter "tcp.port == 443" --for-agent reviewer-1 --why "check slow calls"
+cohort watches                        # yours
+cohort watches --agent reviewer-1     # one agent's
 cohort unwatch <w-...>
 ```
 
-A watch stays on a live log or traffic and tells you when what it watches
-for comes: the same words `cohort query` takes for which lines it keeps.
-`--for-agent` wakes an agent of yours in place of telling you, and says
-why. It lasts an hour unless `--minutes` says (1 to 1440), and ends when no
-share of it reaches whoever it tells. `watches` lists yours, or an agent's
-of yours, with what each watches for, when it ends and how often it fired.
+- It takes the same line filters as `cohort query`: `--level` (repeat
+  it), `--match`, `--match-case`, `--exclude`, `--filter`, `--view`.
+- `--for-agent` wakes one of your agents instead of telling you.
+  `--why` is required with it.
+- It lasts an hour, or `--minutes` (1 to 1440). It ends early when no
+  share of the log reaches the person it tells.
+- `watches` shows what each watches for, when it ends and how often it
+  fired.
 
 ## Events
 
-An event is an Events artifact on a machine of yours, made of a condition:
-one of Cohort's catalog, by module (CPU, Memory, Disk, Network, Apps,
-Security, OS, Drivers), or one of your own made in the app and kept in
-your private store. Each record it judges (when, its level, raised, back
-to normal or said, what it is about, the value and the line, and a
-message) is read like a log's lines: `cohort follow`, `cohort query` and
-`cohort watch` take it. See [Events](/docs/events/).
+An event listens on one of your machines for a condition, such as high
+CPU or a log line. The condition comes from Cohort's catalog, by module
+(CPU, Memory, Disk, Network, Apps, Security, OS, Drivers), or is one of
+your own made in the app. Its records (time, level, raised, back to normal
+or said, what it is about, the value, the line, a message) read like a
+log's lines, so `cohort follow`, `cohort query` and `cohort watch` work on
+it. See [Events](/docs/events/).
 
 ```sh
-cohort conditions [-m cpu]                              # Cohort's for this system, and yours
-cohort new events --condition cpu-busy [--set line=80] [--set minutes=10]
+cohort conditions                       # Cohort's for this system, and yours
+cohort conditions -m cpu                # one module
+cohort new events --condition cpu-busy --set line=80 --set minutes=10
 cohort new events --condition volume-filling --set volume="Macintosh HD"
 cohort new events --condition log-says --set log=app.log --set pattern=timeout --set level=error
-cohort new events --condition "Docker image large"      # one of yours, by its name
-cohort new events --condition restart -m build-server
-cohort new events --condition restart -c Ops [-t sam] [--mask NAME] [-f 1w] [--keep]
-cohort active <artifact> on|off
-cohort events <artifact> [-c <collaboration>]
-cohort turn-off <artifact> [<n>]                       # one alarm, or every one back to normal
+cohort new events --condition "Docker image large"    # one of yours, by name
+cohort new events --condition restart -m build-box
+cohort new events --condition restart -c Ops -t sam -f 1w
+cohort active <artifact> off            # pause it
+cohort active <artifact> on
+cohort events <artifact>                # what it listens for, and its alarms
+cohort turn-off <artifact> 3            # turn off alarm 3
+cohort turn-off <artifact>              # turn off every alarm back to normal
 cohort machines alarms <id>
 ```
 
-`conditions` lists each with its id, module, whose it is, its settings
-(`line=90 (1 to 100 %)`: its id, its default, what it takes) and what it
-needs here, or why this system does not read it. `-m` there is a module.
-`--set` gives a setting its value; each left out takes its default, and
-one a condition does not have is refused. A log is named by its id or a
-name only it has, and must be read on the machine that listens.
-`--clears` turns its alarms off by themselves once back to normal. `-n`
-names it; its condition names it otherwise. Making the same event again is
-the same Events artifact. Nothing listens on a machine until you make an
-event there.
+**conditions** lists each condition's id, module, who made it (Cohort or you), its
+settings and whether this machine can use it. A setting reads like
+`line=90 (1 to 100 %)`: its name, its default, and what it takes. `-m`
+here is `--module`.
 
-It is made on this machine, or with `-m` on another machine of yours by a
-request this device signs, and judged there, from what that machine reads,
-while Cohort serves there: the app, or `cohort serve`, which `new events`
-starts here. When its condition holds it raises an alarm, told to you once;
-the alarm stays raised while it holds and goes back to normal when it does
-not, keeping the most it read. It stands until you turn it off, and
-`turn-off` refuses one still raised. If it holds again before you do, it
-is the same alarm again, its TIMES counting. It asks first, and is shared
-as it is made where `-c`, `-t` or `--everyone` says where, the same flags
-as `new log`, under a log's masks.
+**new events**:
 
-`active off` pauses it, asked first ("Pause <name>"), and nothing is
-listened for until `active on`, which does not ask; either from any
-machine of yours. `events` heads its table with its condition, what it
-listens for, whether it is active or paused, and a change waiting for its
-machine, then a row an alarm, newest first: N, STARTED, LEVEL, STATE
-(`raised`, `back to normal`, `off ...`, `off by itself ...`), TIMES, PEAK,
-MESSAGE. Anyone a share of it reaches reads its alarms (`-c` the
-collaboration it reaches them in); only you turn them off. `machines
-alarms` lists a machine's alarms standing and those of the last week, each
-with the event that raised it.
+- `--set` gives a setting a value. Settings you leave out use their
+  default. A setting the condition does not have is refused.
+- A log is named by its id or a name only it has. It must be read on the
+  machine that listens.
+- `--clears` turns its alarms off by themselves once things are back to
+  normal.
+- `-n` names it. Default: the condition's name.
+- `-m` makes it on another of your machines, by a request this device
+  signs. Default: this machine.
+- To share it as it is made, add `-c`, `-t` or `--everyone` (and
+  `--mask`, `-f`, `--keep`, as for `new log`). It uses a log's masks.
+- It asks first. Making the same event again gives the same Events
+  artifact.
 
-## Asks
+Nothing listens on a machine until you make an event there. The machine
+judges the condition from what it reads, while Cohort serves there (the
+app, or `cohort serve`, which `new events` starts on this machine).
 
-When a member asks for something of yours (a locked file under a shared
-folder, for example), it waits for your answer.
+**Alarms.** When the condition holds, the event raises an alarm and tells
+you once. The alarm stays raised while the condition holds, and goes back
+to normal when it stops, keeping the highest value it read. It stays until
+you turn it off. `turn-off` refuses an alarm that is still raised. If the
+condition holds again before you turn it off, it is the same alarm again,
+and its TIMES count goes up.
+
+**active off** pauses the event (it asks first). Nothing is listened for
+until `active on`. You can do both from any of your machines.
+
+**events** shows the condition, what it listens for, whether it is active
+or paused, and any change waiting for its machine. Then one row per alarm,
+newest first:
+
+```text
+N  STARTED           LEVEL    STATE           TIMES  PEAK  MESSAGE
+```
+
+STATE is `raised`, `back to normal`, `off ...` or `off by itself ...`.
+Anyone a share reaches can read its alarms (use `-c` for the collaboration
+it is shared in). Only you can turn them off.
+
+**machines alarms** lists a machine's alarms not yet turned off, and those
+of the last week, each with the event that raised it.
+
+## Answer asks
+
+When someone asks for something of yours (for example, a locked file in a
+shared folder), the ask waits for your answer.
 
 ```sh
-cohort asks [-c <collaboration>]                 # every open collaboration unless -c
-cohort approve <id> [-c <collaboration>] [--template NAME | -l a-b] [-f 1h] [-n TEXT]
-cohort approve <id> --path <path here> [--template NAME | -l a-b]   # an ask that names a path
-cohort approve <id> --window <window>            # an ask for a window, by what it is
-cohort deny <id> [-n TEXT]
-cohort forward <id>                              # an ask your agent proposed, sent on in your name
+cohort asks                                      # in all your open collaborations
+cohort asks -c "Payment timeouts"
+cohort approve <id> --template "Hide secrets" -f 1d -n "Here you go"
+cohort approve <id> -l 1-40                      # only lines 1 to 40
+cohort approve <id> --path ./reports/q4.pdf      # an ask for a path
+cohort approve <id> --window grafana             # an ask for a window
+cohort deny <id> -n "Not this one"
+cohort forward <id>                              # send on an ask your agent proposed
 ```
 
 `asks` shows each ask's id, collaboration, who asks, whether it is to you
-or to the whole collaboration, what it wants (to view, to keep, its facts,
-a window, a path), what it is about, how long ago, and the reason, then the
-commands that answer. `approve` finds the ask in your open collaborations
-when no collaboration is given.
+or to the whole collaboration, what it wants (to view, to keep, the
+facts, a window, a path), what it is about, how long ago, and the reason.
+Then it shows the commands that answer.
 
-An ask where the member typed a path (WANTS reads `a path`) is answered
-with `--path`: the path on this machine that answers it. It is shared as
-you say (a file under `--template`, its kind's default unless said, or
-only `--lines`; a folder as names only, to widen later with `cohort
-reach`), and the ask is approved with it. An ask for a window by what it is
-is answered with `--window`: its id or words only its app name and title
-contain, as `cohort windows` lists it.
+| Flag (approve) | Meaning |
+| --- | --- |
+| `-c`, `--collab` | The collaboration it was asked in. Default: found in your open collaborations. |
+| `-f`, `--for` | How long the share lasts. Default: `1h`. Not used for the facts about a file, which are given once. |
+| `--template` | For a file: the mask. Default: the kind's default. |
+| `-l`, `--lines` | For a text file: only these lines are sent. |
+| `-p`, `--path` | For an ask that named a path (WANTS says `a path`): the path on this machine that answers it. |
+| `-w`, `--window` | For an ask for a window: its id, or words only its app name and title contain, as `cohort windows` shows. |
+| `-n`, `--note` | A note the asker reads. `deny` takes it too. |
 
-How long a yes lasts is yours to say with `--for`, an hour unless said; the
-facts about a file are given once. `-n` is a note the asker reads.
-`approve` shows who gets what and for how long, and asks first. Nothing
-answers an ask on its own.
+- With `--path`, a file is shared under `--template` (or its kind's
+  default) or only `--lines`. A folder is shared as names only; widen it
+  later with `cohort reach`.
+- `approve` shows who gets what and for how long, and asks first.
+- Nothing answers an ask by itself.
 
-## Asking for something
+## Ask for something
 
 ```sh
-cohort ask <holder> [<artifact or path>] [--reason TEXT] [--kind file|window|device]
-           [--op view|download|metadata] [-c <collaboration>]
-cohort asks --mine [-c <collaboration>]          # the asks you made, and where each stands
+cohort ask sam a-3f9c0e12ab45cd67 --reason "for the release notes"
+cohort ask sam a-3f9c0e12ab45cd67/src/main.rs
+cohort ask sam ~/projects/api/config.yaml         # a path for sam to find
+cohort ask sam --reason "last night's nginx error log"   # sam picks the file
+cohort ask sam a-3f9c0e12ab45cd67 --op download   # to keep it, not only view it
+cohort ask sam --kind window --reason "the Grafana dashboard"
+cohort ask sam --kind device
+cohort asks --mine                                # the asks you made
 ```
 
 `ask` asks a member of the collaboration (by username, name or id) for a
-file of theirs: an artifact id (`a-...`, or `a-.../<file>` for a file in a
-shared folder, as `collab show` and a folder's listing name them), or a
-path on their machine for them to find. With no artifact at all,
-`--reason` says what the file is and the holder chooses it. The holder
-decides, and sets the mask it is served under. `--reason` is otherwise
-optional, a word for the holder.
+file of theirs. The holder decides, and sets the mask.
 
-`--kind` names the kind of artifact asked for, `file` when left out: a
-`window` of theirs by its id, or by what it is in `--reason`; `device`
-access, which names nothing and carries this machine's SSH public key.
-`--op` says what is asked of a file, `view` when left out: `download` asks
-to keep it, not only to view it, a download grant of its own, for an
-artifact id only; `metadata` asks for the facts about an entry, given once.
+- Name the file by its artifact id, a path under one, or a path on their
+  machine for them to find.
+- With no file named, `--reason` says what you want, and the holder picks
+  it. Otherwise `--reason` is optional.
+- `--kind` is `file` (default), `window` (by its id, or by what it is in
+  `--reason`), or `device` (device access: it names nothing and carries
+  this machine's public key).
+- `--op` is `view` (default), `download` (to keep a copy; an artifact id
+  only; a grant of its own), or `metadata` (the facts about an entry,
+  given once).
 
-An ask for what you already hold is answered by that share at once. `asks
---mine` shows each ask's id, collaboration, whom it is to, what it wants,
-its state (pending, approved, denied, revoked, ended), when, and the
-holder's note.
+If you already have what you ask for, the ask is answered at once by that
+share.
 
-## Reading, talking and waiting
+`asks --mine` shows each ask's id, collaboration, who it is to, what it
+wants, its state (pending, approved, denied, revoked, ended), when, and
+the holder's note.
+
+## Read, comment and talk
+
+Each command works in the current collaboration, or `-c`.
 
 ```sh
-cohort read <artifact> [<path>] [--out FILE] [--timeout 600]
-cohort say <text>
-cohort messages [--since 2026-10-04T09:30:00Z]
-cohort comment <artifact> [--lines a-b] <text>
-cohort comments <artifact> [--lines a-b]         # every thread on it, by id and place
-cohort thread <t-id>                             # one thread, everything said in it
-cohort reply <t-id> <text>
-cohort message edit <m-id> <text>                # yours, or your agent's
-cohort message delete <m-id>                     # yours, or your agent's; asks first
-cohort ping <artifact | t-id> <command>
-cohort pings [-c <collaboration>]                # pings on what you hold, and pings you sent
-cohort pings copied <m-id>                       # holder: you took the command
-cohort pings dismissed <m-id>                    # holder: you will not use it
-cohort wait [--for asks|messages|grants|any] [--timeout SECONDS]
+cohort read <artifact>                             # print it
+cohort read <artifact> src/main.rs                 # a file in a shared folder
+cohort read <artifact> --out copy.pdf              # save it; needs a download grant
+cohort say "Deploy is done"
+cohort messages
+cohort messages --since 2026-10-04T09:30:00Z
+cohort comment <artifact> "Looks fine"
+cohort comment <artifact> --lines 40-52 "This retry never stops"
+cohort comments <artifact>                         # every thread on it
+cohort comments <artifact> --lines 40-52
+cohort thread <t-id>
+cohort reply <t-id> "Fixed in the next build"
+cohort message edit <m-id> "New words"
+cohort message delete <m-id>                       # asks first
+cohort ping <artifact or t-id> "systemctl restart nginx"
+cohort pings                                       # pings on what you hold, and pings you sent
+cohort pings copied <m-id>                         # holder: you took the command
+cohort pings dismissed <m-id>                      # holder: you will not use it
+cohort wait --for messages --timeout 600
 ```
 
-Each acts in the collaboration in use, or `-c <collaboration>`.
+### read
 
-`read` prints a file shared with you to stdout: the file as its holder's
-mask lets it out, never more. `--out` keeps it in a file (readable by you
-only), and that needs a download grant, as Download does in the app:
-viewing a file does not include keeping it; ask with
-`cohort ask <holder> <artifact> --op download`. It waits for the holder's
-machine to serve it, up to `--timeout` seconds (ten minutes unless said),
-and ends by itself once that machine is gone. A folder named alone is
-listed instead: each entry's path, kind, size and whether it is served,
-served in part or locked; a locked one is asked for with `cohort ask`. A
-refusal (no grant, the holder's machine away, a PDF served as pages, which
-is viewed in Cohort only) is said and exits 1.
+`read` prints a file shared with you to stdout, as its mask allows, never
+more.
 
-Everything said is in a thread, and every thread and message has an id:
-`t-` or `m-` and ten hex digits. `say` writes in the collaboration's
-conversation; `messages` lists it oldest first. `comment` writes on an
-artifact, read by its holder and everyone it is shared with: on lines it
-opens a thread of its own for that point; on a file under it
-(`a-.../<file>`) or on the artifact as a whole it writes in that place's
-one thread.
+- `--out FILE` (`-o`) saves it to a file only you can read. That needs a
+  download grant, as Download does in the app. Ask for one with
+  `cohort ask <holder> <artifact> --op download`.
+- It waits for the holder's machine, up to `--timeout` seconds (default
+  600). It stops by itself if that machine goes away.
+- A folder is listed instead: each entry's path, kind, size, and whether
+  it is served, served in part or locked. Ask for a locked one with
+  `cohort ask`.
+- A refusal is printed and the exit code is 1. Examples: no grant, the
+  holder's machine is away, or a PDF sent as painted pages (view it in
+  Cohort).
 
-`comments` lists the threads on an artifact, one file of it as
-`a-.../<file>`, `--lines` those on exactly those lines.
-`== t-<id>  <file>:<from>-<to>  (n comments)` heads each thread, and under
-it each message is a block, `-- m-<id>  who  when` (an agent marked
-`(agent)`, a ping marked `command`) then its words indented, oldest first.
-`outdated` after a thread's heading says its lines were chosen on another
-version of the file than its holder's machine has now, so they may not be
-the lines meant; after a message's, that it was said on another version.
-`thread` prints one thread the same way, wherever it is. `reply` answers in
-a thread by its id, so it lands where the thread is. `message edit` and
-`message delete` change or take back a message or a comment of yours, or
-of your agent's, by its id; nobody else's.
+### Messages and comments
 
-`ping` offers a command on an artifact or in a thread: nothing runs it;
-its holder copies it or dismisses it, and `pings` shows which.
+Everything said is in a thread. Threads and messages have ids: `t-` or
+`m-` and ten hex digits.
 
-`wait` blocks on the hub's event stream until something lands for you,
-then prints it as one JSON line and exits 0: `asks` an ask for you to
-answer or an answer to one of yours, `messages` a message from someone
-else or an answer to your ping, `grants` a grant given to you or by you,
-or one ending, `any` the next nudge of any kind. On `--timeout` it exits 1.
-This is the loop a program waits in:
+- `say` writes in the collaboration's conversation. `messages` lists it,
+  oldest first. `--since` takes a time like `2026-10-04T09:30:00Z`.
+- `comment` writes on an artifact. Its holder and everyone it is shared
+  with can read it. With `--lines`, it starts a new thread on those lines.
+  Otherwise it goes in the one thread for that file (`a-.../<file>`) or
+  for the whole artifact.
+- `comments` lists the threads on an artifact, or on one file of it
+  (`a-.../<file>`). With `--lines`, only the threads on exactly those
+  lines. A folder on its own lists every thread on it.
+- `thread` prints one thread by its id. `reply` answers in it.
+- `message edit` and `message delete` change or remove a message or
+  comment of yours, or of your agent's. Nobody else's.
+
+`comments` prints each thread like this:
+
+```text
+== t-4b5c6d7e8f  src/retry.go:40-52  (2 comments)
+
+-- m-0a1b2c3d4e  alex  2026-12-14T16:02:11.000Z
+   This retry never stops.
+
+-- m-9f8e7d6c5b  sam  2026-12-14T16:20:45.000Z
+   Fixed in the next build.
+```
+
+An agent is marked `(agent)`, and a ping is marked `command`. `outdated`
+after a thread's heading means its lines were chosen on another version
+of the file, so they may not be the lines meant. After a message, it means
+it was written on another version.
+
+### Pings
+
+`ping` offers a command on an artifact or in a thread. Nothing runs it.
+The holder copies it or dismisses it, and `pings` shows which.
+
+### wait
+
+`wait` waits until something comes for you, prints it as one line of
+JSON, and exits 0. On `--timeout` (in seconds) it exits 1.
+
+| `--for` | Waits for |
+| --- | --- |
+| `asks` | An ask for you to answer, or an answer to one of yours |
+| `messages` | A message from someone else, or an answer to your ping |
+| `grants` | A grant given to you or by you, or one ending |
+| `any` (default) | The next change of any kind |
+
+A program can wait in a loop like this:
 
 ```sh
 cohort wait --for messages --timeout 600 && cohort messages --json
 ```
 
-## Agents
-
-An agent is a program of yours, and you are its keeper. It is in no
-collaboration. From the moment you make it, it sees the names of
-everything you have (your collaborations, your items in them and what is
-shared with you there) and reads only what you give it access to: one
-artifact you hold or that is shared with you, or a whole collaboration you
-are in, for as long as you say. What it needs and does not have it asks
-you for. Everyone else reads what it does (its comments, messages, pings,
-reads and asks) as yours; only you see which agent did it. It holds and
-shares nothing of its own, never hosts a collaboration, and never makes
-agents. See [Agents](/docs/agents/).
-
-Made from the command, it runs elsewhere: its program (Claude Code, Codex,
-a script) runs on any machine and reaches Cohort through the `cohort`
-command there, signed in with the agent's own token.
+## Ask a question
 
 ```sh
-cohort agents                                # the agents you keep: name, program, state, id
-cohort agents templates                      # Cohort's ready setups: id, name, what it is for
-cohort agents new --name reviewer-1 --program Codex [--role reviewer] [--task TEXT]
-                  [--template code-reviewer] [--instructions TEXT]
-                  [--can read,ask,comment,say,conversation] [--description TEXT]
-cohort agents give <agent> <artifact> [-f 1d]        # one artifact you hold or that is shared with you
-cohort agents give <agent> -c "Payment timeouts"     # all of a collaboration you are in
-cohort agents access <agent>                 # what it has access to, in force and ended
-cohort agents revoke <agent> <ag-id>         # end one access
-cohort agents asks [<agent>]                 # what your agents ask you for
-cohort agents approve <agent> <aa-id> [-f 1d] [--artifact <a-...>]
-cohort agents decline <agent> <aa-id>        # say no to one
-cohort agents always <agent> --source <c-id> [--source ...] [-f 1d] [--everything]
-cohort agents token <agent>                  # a new token; every one before it ends
-cohort agents edit <agent> [--name ...] [--program ...] [--description ...] [--instructions ...]
-                   [--role ...] [--task ...] [--allow ping] [--deny say]   # an empty role or task clears it
-cohort agents consents <agent> --forward on|off [--confirm on|off]
-cohort agents questions [<agent>]            # what your agents ask you to choose, options numbered
-cohort agents answer <q-id> --pick 2 | --text WORDS | --skip
-cohort agents confirm <agent> [<artifact>...] [--undo]   # none named: what is confirmed
-cohort agents held [<agent>]                 # what your agents wrote that waits on your review
-cohort agents allow <h-id> [--words WORDS]   # let it go out, as it is or in your words
-cohort agents deny <h-id>                    # keep it in; the agent is told
-cohort agents end <agent>                    # asks first
+cohort query <artifact> --level error --since 1h --group template
+cohort query <artifact> --match timeout --count
+cohort query <artifact> --filter "tcp.port == 443" --tail 500
+cohort query <artifact> --histogram 1m --since 2h
+cohort describe <artifact>
 ```
 
-Access lasts a day unless `-f` says (`15m`, `1h`, `1d`, `1w` or
-`until-unshared`). Giving it access answers what it asked for of the same.
-What you have, it does not ask anyone else for: it asks you, `agents asks`
-lists what waits, `agents approve` says yes (for an ask by what it is,
-`--artifact` names the artifact of yours that is it) and `agents decline`
-says no. `agents always` is your standing yes: its ask for a file or folder
-of yours from the sources named is granted at once, for `-f`, under each
-kind's Safe default, or with `--everything` nothing hidden. With no
-`--source` it is taken back, and every ask waits for you.
+`query` asks a file, folder, log or traffic shared with you a question.
+Only the answer is sent, under the mask.
 
-An agent's ask of anyone but you waits on you first: `cohort asks` lists
-it, `cohort forward` sends it on to whom it names, in your name, and
-`cohort deny` declines it. `agents consents --forward on` sends its asks on
-at once; it is off for a new agent.
+| Flag | Meaning |
+| --- | --- |
+| `--level` | Only these levels: `error`, `warning`, `info`, `debug`. Repeat it. |
+| `--match` | A pattern the text matches. Case is ignored unless `--match-case`. |
+| `--exclude` | A pattern the text must not match. |
+| `--filter` | A test on fields, in Wireshark's words: `"tcp.port == 443"`. |
+| `--since`, `--until` | A time span: `10m`, `2h`, `1d` back, or a full time. |
+| `--from`, `--to` | A range of records by number. |
+| `--tail` | Only the last N records. |
+| `--view` | How records are read: `lines`, `log`, `packets` or `records`. Default: from the format. |
+| `--count` | Only how many. |
+| `--group` | One row per kind of line: `template`, or a field name. |
+| `--histogram` | How many in each span of time: `10s`, `1m`, `1h`. |
+| `--distinct` | The values a field takes. |
+| `--top` | The most rows for `--group` or `--distinct`. |
+| `--limit`, `--chars` | The most records, or characters, returned. |
+| `--newest` | The newest records, not the first. |
+| `--follow` | Wait this many seconds for new records of a live log. Add `--until-match` to stop at the first one. |
+| `--after` | Go on after this record: the number an earlier answer gave. |
 
-Your own artifact is read under Safe default unless you set another mask
-for the agent (`cohort mask set ... --for <agent>`, or the app's Mask
-panel). Access to an artifact shared with you lasts no longer than your
-share: when it ends, so does the access, and a later share needs new
-access. Access to a collaboration ends when you leave it or it is
-archived. `agents access` says why each one ended.
+Where it is answered:
 
-An agent not sure what you meant asks you to choose: `agents questions`
-lists what waits on you, each option numbered from 1, and `agents answer`
-picks, answers in your words or sets it aside. `--confirm on` makes it wait
-on you before its first use of each artifact: the hub asks you which one
-it should use, and a read goes on once you say. `agents confirm` says
-beforehand which artifacts you mean, so their first use is not held;
-`--undo` takes one back.
+- A live log or traffic: by the hub, from what it holds, reaching back
+  through the holder's machine for older lines.
+- A file: by the holder's machine.
+- A folder: across its text files.
 
-In a shared collaboration, what an agent writes for others (a comment, a
-command, a reply, a collaboration message, an edit, a watch's reason) is
-read by the hub first, never what a person writes. Where it names one of
-your machines, an account you connected, your address, a path, an IP
-address or a secret, it is held for you: `agents held` shows it with what
-it names marked `[like this]`, `allow` lets it go out (with `--words`, in
-your words, marked as yours), and `deny` keeps it in. An ask whose reason
-names one waits on you even with `--forward on`. The hub finds these
-details as written, never one spelled to get past it. You also edit and
-delete any message of your agent's with `cohort message edit` and
-`delete`, your edit marked as yours.
+The answer says if there is more. Use `--after` with the number it gives
+to read on.
 
-A template gives a new agent its role, task, instructions and program;
-each flag given overrides its part. Its instructions are what makes it
-that expert; you read and edit them in the agent's Configuration.
+`describe` says what an artifact is and what you can ask of it. An agent's
+`query` tool takes the same question and gets the same answer.
 
-What an agent may do is your choice, one capability each: read (what it
-has access to), ask (members for files), comment (on files), ping (offer
-commands), say (in a collaboration's conversation) and conversation (read
-a collaboration's conversation). A new agent may do everything but ping;
-`--can` names all it may do, and `edit --allow` and `--deny` change it.
-The hub refuses the rest, whatever the agent is told.
+## Agents
+
+An agent is a program that works for you. It is not part of any
+collaboration. See [Agents](/docs/agents/).
+
+- From the start, it sees the names of everything you have: your
+  collaborations, your items in them, and what is shared with you there.
+- It reads only what you give it access to: one artifact you hold or that
+  is shared with you, or a whole collaboration you are in, for as long as
+  you say.
+- What it needs and does not have, it asks you for.
+- Everyone else sees what it does (comments, messages, pings, reads, asks)
+  as yours. Only you see which agent did it.
+- It holds and shares nothing of its own, never hosts a collaboration,
+  and never makes agents.
+
+An agent made with the command runs elsewhere. Its program (Claude Code,
+Codex, a script) runs on any machine and uses the `cohort` command there,
+signed in with the agent's own token.
+
+### Make and manage agents
+
+```sh
+cohort agents                                 # your agents: name, program, state, collaborations, id
+cohort agents templates                       # Cohort's ready setups: id, name, what it reads, what it is for
+cohort agents new --name reviewer-1 --program Codex --template code-reviewer
+cohort agents new --name ops-1 --role "log reader" --task "Watch nginx" --can read,ask,say
+cohort agents edit reviewer-1 --allow ping --deny say
+cohort agents edit reviewer-1 --role ""       # an empty role or task clears it
+cohort agents token reviewer-1                # a new token; every older one stops working
+cohort agents end reviewer-1                  # asks first
+```
+
+`agents new` and `agents edit` take:
+
+| Flag | Meaning |
+| --- | --- |
+| `-n`, `--name` | Its name. Required for `new`. |
+| `-p`, `--program` | What runs it, such as Claude Code or Codex. Default: the template's. |
+| `-t`, `--template` | A template from `cohort agents templates` (`new` only). It sets the role, task, instructions and program. Each flag you give overrides its part. |
+| `--role`, `--task` | A short role, and what it is there to do. |
+| `--instructions` | What makes it an expert. Added to its program's prompt. |
+| `-d`, `--description` | What it is. |
+| `--can` | Everything it may do (`new` only). Default: everything but `ping`. |
+| `--allow`, `--deny` | Add or remove what it may do (`edit` only). |
+
+What it may do is one capability each: `read` (what it has access to),
+`ask` (members for files), `comment` (on files), `ping` (offer commands),
+`say` (in a collaboration's conversation) and `conversation` (read a
+collaboration's conversation). The hub refuses the rest, whatever the
+agent is told. You can read and edit a template's instructions in the
+agent's Configuration in the app.
 
 An agent is named by its id (`g-...`) or by a name only one of yours has.
-`new` and `token` print the token once, then the line its program runs on
-the agent's machine:
+`new` and `token` print the token once, then the line to run on the
+agent's machine:
 
 ```sh
 cohort login --token coh_...
 ```
 
 `end` lists what stops (its tokens, its access, its asks) and asks first.
-These are a person's commands: the hub refuses an agent, in its own words.
+These are commands for people: the hub refuses them from an agent.
+
+### Give access
+
+```sh
+cohort agents give reviewer-1 <artifact> -f 1d
+cohort agents give reviewer-1 -c "Payment timeouts"   # a whole collaboration
+cohort agents access reviewer-1               # what it has access to, now and ended
+cohort agents revoke reviewer-1 <ag-id>       # end one access
+```
+
+- Access lasts a day unless `-f` says otherwise.
+- Giving access also answers what it asked for of the same.
+- Your own artifact is read under Safe default, unless you set another
+  mask for the agent with `cohort mask set ... --for <agent>` or the app's
+  Mask panel.
+- Access to something shared with you lasts no longer than your share.
+  When the share ends, so does the access. A later share needs new access.
+- Access to a collaboration ends when you leave it or it is archived.
+- `agents access` says why each access ended.
+
+### Answer your agents
+
+```sh
+cohort agents asks                            # what your agents ask you for
+cohort agents approve reviewer-1 <aa-id> -f 1d
+cohort agents approve reviewer-1 <aa-id> --artifact a-3f9c0e12ab45cd67
+cohort agents decline reviewer-1 <aa-id>
+cohort agents always reviewer-1 --source <c-id> --source <c-id> -f 1d
+cohort agents always reviewer-1               # no --source: take the standing yes back
+cohort agents consents reviewer-1 --forward on --confirm off
+cohort agents questions                       # what your agents ask you to choose
+cohort agents answer <q-id> --pick 2
+cohort agents answer <q-id> --text "Use the Q4 one"
+cohort agents answer <q-id> --skip
+cohort agents confirm reviewer-1 <artifact>...    # none named: show what is confirmed
+cohort agents confirm reviewer-1 <artifact> --undo
+cohort agents held                            # what your agents wrote that waits for your review
+cohort agents allow <h-id>
+cohort agents allow <h-id> --words "Your own words"
+cohort agents deny <h-id>                     # keep it in; the agent is told
+```
+
+**Asks for what you have.** An agent does not ask anyone else for what
+you have. It asks you. `agents asks` lists what waits. `agents approve`
+says yes; for an ask by what it is, `--artifact` names your artifact that
+answers it. `agents decline` says no.
+
+**Standing yes.** `agents always` grants at once its asks for your files
+or folders from the sources named, for `-f` (default `1d`), under each
+kind's Safe default, or with `--everything` nothing hidden. Without
+`--source`, it is taken back and every ask waits for you.
+
+**Asks of other people.** An agent's ask of anyone but you waits for you
+first. `cohort asks` lists it. `cohort forward` sends it on in your name,
+and `cohort deny` declines it. `agents consents --forward on` sends its
+asks on at once. It is off for a new agent.
+
+**Questions.** An agent that is not sure what you meant asks you to
+choose. `agents questions` lists them, each option numbered from 1.
+`agents answer` picks, answers in your words, or sets it aside.
+
+**Confirm first.** `agents consents --confirm on` makes it wait for you
+before its first use of each artifact: the hub asks you which one it
+should use, and a read goes on once you answer. `agents confirm` names
+artifacts ahead of time, so their first use does not wait. `--undo` takes
+one back.
+
+**Held writes.** In a shared collaboration, the hub checks what an agent
+writes for others first: a comment, command, reply, message, edit, or a
+watch's reason. It never checks what a person writes. If the text names
+one of your machines, a connected account, your address, a path, an IP
+address or a secret, it is held for you:
+
+- `agents held` shows it, with what it names marked `[like this]`.
+- `agents allow` lets it go out. With `--words`, your words go out instead,
+  marked as yours.
+- `agents deny` keeps it in.
+
+An ask whose reason names such a detail waits for you even with
+`--forward on`. The hub finds these details as written, not when spelled
+to get past it. You can also edit or delete any message of your agent's
+with `cohort message edit` and `message delete`; your edit is marked as
+yours.
 
 ### An agent outside Cohort
 
 Any program that speaks MCP (Claude Code, Claude Desktop, Cursor, your
-own) uses Cohort's tools through the `cohort` command on its machine,
-signed in as the agent: the same tools, masks and record as an agent run
-by Cohort. After `cohort login --token coh_...`, add Cohort as an MCP
-server that runs a command:
+own) can use Cohort's tools through the `cohort` command on its machine,
+signed in as the agent. It gets the same tools, masks and record as an
+agent Cohort runs. After `cohort login --token coh_...`, add Cohort as an
+MCP server that runs this command:
 
 ```sh
 cohort mcp
 ```
 
-A program that adds an MCP server by its address needs no `cohort` command
-at all: see [Agents over MCP](/docs/agents/mcp/).
-
 It serves every collaboration the agent reaches. Each tool works in the
 collaboration it names (`collaboration`), else the one its artifact or
-thread is in, else the agent's only one, and asks which where several
-could be meant.
+thread is in, else the agent's only one. If several could be meant, it
+asks which.
 
-Its tools: `collaborations` and `artifacts` (everything of its keeper's it
-sees, what it may read apart from what it may not); `sources`, `browse` and
-`find` (its keeper's sources, as far as they let it look); `describe` and
-`query` (every shared file, folder, log and traffic asked a question, as
-its mask lets it out: a range, a level, a pattern, a filter, counts, kinds
-of line, a wait for what comes); `watch` and `unwatch` (a live log or
-traffic kept an eye on); `wakes` (what woke it while it was not working: a
-watch that matched, an answer it stopped waiting for); `ask` (what it may
-not read yet, of its keeper, or through them of someone else); `choose`
-(its keeper asked to choose); and the conversation's tools (`comments`,
-`thread`, `comment`, `reply`, `ping`, `say`, `messages`, `edit`,
-`delete`), each behind what its keeper lets it do. A read of what it may
-not read yet asks its keeper, and goes on once they say yes.
+Its tools:
 
-## Asking a question
+| Tools | What they do |
+| --- | --- |
+| `collaborations`, `artifacts` | Everything you have that it can see, and what it can read |
+| `sources`, `browse`, `find` | Your sources, as far as you let it look |
+| `describe`, `query` | Ask a shared file, folder, log or traffic a question, under its mask |
+| `watch`, `unwatch` | Keep an eye on a live log or traffic |
+| `wakes` | What woke it while it was not working: a watch that matched, an answer it stopped waiting for |
+| `ask` | Ask you (or, through you, someone else) for something it cannot read yet |
+| `choose` | Ask you to choose |
+| `comments`, `thread`, `comment`, `reply`, `ping`, `say`, `messages`, `edit`, `delete` | The conversation |
 
-```sh
-cohort query <artifact> [<path>] [--level error --level warning] [--match PATTERN [--match-case]]
-             [--exclude PATTERN] [--filter "tcp.port == 443"] [--since 10m] [--until ...]
-             [--from N --to N] [--tail N] [--view lines|log|packets|records]
-             [--count | --group template|<field> [--top N] | --histogram 1m | --distinct <field>]
-             [--limit N] [--chars N] [--newest] [--follow SECONDS [--until-match]] [--after N] [--json]
-cohort describe <artifact> [<path>]
-```
+Each tool works only if you allow it. Reading something it cannot read yet
+asks you first, and goes on once you say yes.
 
-A live log or traffic shared with you is answered by the hub over what it
-relays, reaching back through its holder's machine for older lines; a file
-by its holder's machine, over what its mask lets out; a folder across its
-text files. Only the answer travels, and it says what more there is:
-`--after` with the number it names reads on. `--since` and `--until` take
-`10m`, `2h`, `1d` back, or a time written out. `describe` says what an
-artifact is and what can be asked of it. An agent's `query` tool takes the
-same question, so the answer is the same.
+An agent can also reach the hub's MCP endpoint by its address, with its
+token and no `cohort` command: see
+[An agent of yours run elsewhere](/docs/agents/mcp/). A program that
+should work with your realm under the realm's API settings uses
+[the realm's API over MCP](/docs/api/mcp/).

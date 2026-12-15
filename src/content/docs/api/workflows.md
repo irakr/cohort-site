@@ -1,0 +1,161 @@
+---
+title: n8n and Node-RED
+description: Use Cohort in your own n8n or Node-RED workflows - read and search files, save files, and start a workflow when something changes.
+---
+
+Cohort has ready-made nodes for n8n and Node-RED. Your workflows stay in
+your own n8n or Node-RED. The nodes call the [realm's API](/docs/api/)
+with an API key. What the key can reach is set in Cohort (see
+[What programs reach](/docs/api/settings/)).
+
+## Before you start
+
+1. In Cohort: **Control centre**, **Credentials**, **New API key**. Copy
+   the key (it starts with `coh_`).
+2. Open what the workflow needs: for example, set a folder to **Open** and
+   turn on **Write** for the folder it saves into.
+
+## n8n
+
+### Install
+
+In n8n: **Settings**, **Community nodes**, **Install**, then enter
+`n8n-nodes-cohort`. Or on the machine that runs n8n:
+
+```sh
+cd ~/.n8n/nodes
+npm install n8n-nodes-cohort
+```
+
+Restart n8n.
+
+### Add the credential
+
+Create a **Cohort API** credential:
+
+- **Hub Address:** `https://hub.example.com` (your hub)
+- **API Key:** `coh_your_key`
+
+n8n tests it when you save.
+
+### Example: a daily error report
+
+Every morning, count yesterday's errors in a log and save the result as a
+file:
+
+1. n8n's **Schedule Trigger**, every day at 08:00.
+2. **Cohort**, **File**, **Ask a Question**:
+   - **File:** `~/logs/app.log`
+   - **Question:**
+     `{"range": {"since": "1d"}, "where": {"level": ["error"]}, "shape": {"group": {"by": "template", "top": 10}}}`
+3. **Cohort**, **File**, **Save**:
+   - **Folder:** `reports`
+   - **File Name:** `errors-{{ $now.toFormat('yyyy-MM-dd') }}.json`
+   - **Save From:** Text
+   - **Text:** `{{ JSON.stringify($json.result.groups, null, 2) }}`
+
+Step 2 returns the same JSON as the [`ask`](/docs/api/actions/#ask)
+action. For this to work, `app.log` must be **Open** (or you allow it
+once), and **Write** must be on for `reports`.
+
+### The Cohort node
+
+| Resource | Operation | What it does | Fields |
+| --- | --- | --- | --- |
+| File | Find | Search your sources | Name; Source |
+| File | Read | Read a file, folder or log | File; Path, From Line, To Line, Why, Ask First |
+| File | Ask a Question | Run a [query](/docs/api/queries/) | File, Question (JSON); Path, Why, Ask First |
+| File | Request | Ask you for access | File, Why, Wait for Answer |
+| File | Save | Save a new file | Folder, File Name, Save From (Text or Binary) |
+| Log | Append | Add lines to a log | Log, Lines |
+
+**File** can be a path (`~/reports/q4.pdf`), a name, or an id
+(`a-...`). The output is the same JSON as the API's
+[actions](/docs/api/actions/). An image read is put in the item's binary
+data.
+
+With **Ask First** on, reading a file set to Ask first waits for your
+answer. With it off, the node fails at once.
+
+### The Cohort Trigger
+
+Starts the workflow for each event: a watched file changed, a machine went
+offline, you answered a request. Each item has `id`, `at`, `text` and
+`woken_by`. When you activate the workflow, it starts from that moment.
+
+**Watch** (optional) keeps a watch on a file, folder or machine for you,
+and renews it every day.
+
+## Node-RED
+
+### Install
+
+In Node-RED: **Manage palette**, **Install**, then search for
+`node-red-contrib-cohort`. Or in your Node-RED folder:
+
+```sh
+cd ~/.node-red
+npm install node-red-contrib-cohort
+```
+
+Restart Node-RED. It needs Node.js 20.3 or later.
+
+### Add the API
+
+Open any Cohort node and add a **Cohort API** with your **Hub address**
+and **API key**. Deploy, then click **Check** to test it.
+
+### Example: know when a machine goes offline
+
+1. **cohort in**, with **Watch** set to the machine `build-box`.
+2. **debug** (or a node that sends you a message).
+
+When the machine goes offline, **cohort in** sends:
+
+```json
+{"topic": "watch", "payload": "away build-box",
+ "cohort": {"id": 413, "at": "2026-12-15T09:50:02.000Z", "woken_by": "watch"}}
+```
+
+When it comes back, the payload is `back build-box`.
+
+### The cohort node
+
+| Operation | Input | Output in `msg.payload` |
+| --- | --- | --- |
+| Find | `msg.file` (a name or path), `msg.source` | The matches |
+| Read | `msg.file`, `msg.path`, `msg.lines` (`{"from": 1, "to": 50}`), `msg.why` | The text, pages, image or files |
+| Ask a question | `msg.file`, `msg.path`, `msg.query`, `msg.why` | The answer |
+| Save | `msg.folder`, `msg.filename`, `msg.payload` | The folder, name and size |
+| Append | `msg.log`, `msg.payload` (text or lines) | The log, name and size |
+| Request | `msg.file`, `msg.why`, `msg.wait` | The request and its status |
+
+A `msg` value replaces the value set in the node.
+
+### The cohort in node
+
+Sends one message for each event. Events that happen while Node-RED is
+stopped are not sent.
+
+**Watch** (optional) starts a watch when you deploy: a file or folder, a
+machine, or a live log with a query. **Minutes** sets how long each watch
+lasts (1 to 1440). The node renews it before it ends.
+
+## Errors
+
+Both tools show Cohort's error message and its code, such as `closed`,
+`not_allowed`, `denied` or `unauthorized` (check the key). All codes are
+listed on [Actions](/docs/api/actions/#errors).
+
+## Without these nodes
+
+Any tool that can send HTTP requests works the same way:
+
+```sh
+curl -X POST https://hub.example.com/api/actions/events \
+  -H "Authorization: Bearer coh_your_key" \
+  -H "Content-Type: application/json" \
+  -d '{"after": 412}'
+```
+
+Call `events` in a loop, passing the last `after`, to get every event.

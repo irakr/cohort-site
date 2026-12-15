@@ -1,76 +1,95 @@
 ---
 title: Cohort AI
-description: Cohort's own helper for small steps in the app, such as turning a few words into a command line, behind the sparkle button.
+description: Cohort's built-in helper for small steps in the app, such as turning a few words into a command line.
 ---
 
-Cohort AI helps with small steps in the app where a model saves you
-typing. You find it behind the sparkle button, named **Cohort AI** on
-hover. It is free to use.
+Cohort AI helps with small steps in the app, so you type less. Click the
+sparkle button (it shows **Cohort AI** when you point at it). It is free to
+use.
 
-It is not an agent and not one of yours: it has no tools, reads none of
-your files, holds no access and acts on nothing. It answers one small
-task at a time, and you decide what to do with the answer. No feature of
-the app uses your own [agents](/docs/agents/) for its work.
+Cohort AI is not an agent, and it is not one of your agents:
 
-## What it does today
+- It has no tools.
+- It reads none of your files and has no access to anything.
+- It does nothing by itself. It answers one small task, and you decide what
+  to do with the answer.
 
-### Turn words into a command
+The app never uses your own [agents](/docs/agents/) for this work.
 
-When you make a log from a command on this machine in the desktop app
-(**New artifact**, **Logs** or **Traffic**, **Create your own**,
-**Command**; see [Logs and traffic](/docs/logs/#a-command)):
+## Turn words into a command
 
-1. Click the sparkle button over the command box.
-2. Describe what to read, for example `nginx errors since this morning`.
-3. Press Enter or click **Generate command**.
-4. The line comes back in the command box's colours. Click **Use** to put
+Use this when you make a log from a command on this machine, in the desktop
+app. See [Logs and traffic](/docs/logs/#a-command).
+
+1. Click **New artifact** and choose this machine. Then choose **Logs** or
+   **Traffic**, then **Create your own**, then **Command**.
+2. Click the sparkle button above the command box.
+3. Describe what you want to read, for example:
+
+   ```text
+   nginx errors since this morning
+   ```
+
+4. Press Enter or click **Generate command**.
+5. The command appears, coloured like the command box. Click **Use** to put
    it in the box.
 
-The answer is only a proposal. It is checked like a line you type: a
-command Cohort refuses cannot be used, and neither can one naming a path
-this machine does not have. Where nothing on the machine can read what
-you described, Cohort AI says so in its own words instead of giving a
-command. Your words and the answer stay in the dialog until you close the
-field, through **Use**, a **Test** and going between its pages.
+The command is only a suggestion. Cohort checks it the same way it checks a
+command you type:
 
-### Fill in a template's fields
+- If Cohort refuses the command, you cannot use it.
+- If the command names a path this machine does not have, you cannot use it.
+- If nothing on the machine can read what you described, Cohort AI tells
+  you so instead of giving a command.
 
-On a log template with fields (a service's name, a level, the events to
-read), the sparkle button on the **Source** panel opens the same field.
-Describe what you want, for example `sign-ins and sudo, errors only`, and
-click **Fill in**. Cohort AI puts a value in each field, and the machine
-checks them as it checks values you type.
+Your words and the answer stay in the dialog while you click **Use**, run a
+**Test**, or move between the dialog's pages.
 
-## What it is sent, and what is kept
+## Fill in a template's fields
 
-A task carries only what it needs, and nothing of your files:
+Some log templates have fields, such as a service name, a level, or the
+events to read.
 
-- **Turn words into a command**: your words (up to 300 characters), the
-  machine's system, a short list of the read-only programs it has, and
-  the paths of the log files it has.
-- **Fill in a template's fields**: your words, the template and its
-  fields, and the machine's system.
+1. On the **Source** panel, click the sparkle button.
+2. Describe what you want, for example:
 
-The task goes through the hub to a model Cohort runs, on Cohort's
-account, and the answer comes back the same way. The hub keeps nothing
-of your words or the answer, in its database or its logs.
+   ```text
+   sign-ins and sudo, errors only
+   ```
+
+3. Click **Fill in**.
+
+Cohort AI puts a value in each field. The machine checks these values the
+same way it checks values you type.
+
+## What is sent, and what is kept
+
+Each task sends only what it needs. It never sends your files.
+
+| Task | What is sent |
+| --- | --- |
+| Turn words into a command | Your words (up to 300 characters), the machine's system, a short list of the read-only programs it has, and the paths of its log files. |
+| Fill in a template's fields | Your words, the template and its fields, and the machine's system. |
+
+The task goes through the hub to a model that Cohort runs, on Cohort's
+account. The answer comes back the same way. The hub does not keep your
+words or the answer, in its database or in its logs.
 
 ## Limits
 
-- 20 tasks a minute and 300 a day, per person. Past that, it says
-  "Cohort AI limit reached".
-- An answer that takes more than 12 seconds is given up: "Cohort AI did
-  not answer". Try again.
+| Limit | What happens |
+| --- | --- |
+| 20 tasks a minute and 300 a day, per person | Past that, you see "Cohort AI limit reached". |
+| 12 seconds for an answer | After that, you see "Cohort AI did not answer". Try again. |
 
-## When it is not offered
+## When the sparkle button is missing
 
-The sparkle button shows only while Cohort AI is available, checked
-again every 15 seconds. It is not there:
+The button shows only while Cohort AI is available. Cohort checks this
+every 15 seconds. The button is missing:
 
-- when the hub has no model running for it. On a hub you host yourself,
-  that is the agent pool with a provider key (see
-  [Hosting a hub](/docs/hosting/hub/));
-- for a command on another machine of yours, or in the web app: those
-  get no command suggestions, though a template's fields can still be
-  filled;
-- in the `cohort` command, which has no Cohort AI.
+- When the hub has no model running for it. On a hub you host yourself,
+  that means the agent pool with a provider key. See
+  [Host a hub](/docs/hosting/hub/).
+- For a command on another of your machines, or in the web app. There you
+  get no command suggestions, but you can still fill in a template's fields.
+- In the `cohort` command line tool, which has no Cohort AI.

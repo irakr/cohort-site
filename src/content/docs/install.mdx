@@ -1,130 +1,165 @@
 ---
 title: Install
-description: Install the Cohort app on a computer you use, or the cohort command on a server in one line.
+description: Install the Cohort app on your computer, or the cohort command on a server with one line.
 ---
 
 import DownloadButtons from '../../components/DownloadButtons.astro';
 
-Two ways, by the machine:
+Choose the way that fits the machine:
 
-- **A computer you use** (macOS, Windows, an Ubuntu desktop): the Cohort
-  app. [Download it](#the-desktop-app), open it and sign in. It keeps
-  running in the menu bar or the system tray when you close its window, and
-  opens by itself when you log in, so your shares stay available. Settings,
-  General turns either off.
-- **A server or a machine you reach over SSH**: the `cohort` command, with
-  one line. It installs the command, signs the machine in and serves it as a
-  service of your account, from boot until you stop it.
+| Machine | What to install |
+| --- | --- |
+| A computer you use (macOS, Windows, an Ubuntu desktop) | The [Cohort app](#the-desktop-app). Download it, open it and sign in. |
+| A server, or a machine you reach over SSH | The `cohort` command, with [one line](#one-line). |
+
+When you close the app's window, the app keeps running in the menu bar
+(macOS) or the system tray (Windows, Linux). It also opens by itself when
+you log in. This keeps your shares available. To turn either off, open
+**Settings**, **General** and switch off **Open at login** or **Keep
+running in the menu bar when closed** (on Windows and Linux: **Keep
+running in the tray when closed**).
+
+The one-line install also signs the machine in and runs Cohort as a
+[service](#the-service) of your account, so it keeps running until you
+stop it.
 
 ## The desktop app
 
 <DownloadButtons />
 
-- **macOS:** open the `.dmg` and drag Cohort to Applications, then open it
-  from there. The first time you share a window, macOS asks for Screen
-  Recording: allow Cohort in System Settings, Privacy & Security, Screen
-  Recording, then quit and reopen Cohort.
-- **Windows:** run the setup `.exe`. The installer is not signed yet, so
-  Windows says "Windows protected your PC": choose **More info**, then
-  **Run anyway**. It installs for you alone, with no administrator prompt.
-  Where Smart App Control is on, Windows 11 refuses unsigned installers,
-  and Cohort cannot be installed there until it is signed.
-- **Linux:** the Intel and AMD file on most machines, the ARM one on an
-  ARM machine (`dpkg --print-architecture` says `amd64` or `arm64`):
+### macOS
 
-  ```sh
-  sudo apt install ./Cohort_<version>_amd64.deb
-  ```
+1. Open the `.dmg` file.
+2. Drag Cohort to **Applications**, then open it from there.
 
-  Window sharing works in an X11 session. On Wayland, Ubuntu's default,
-  only some windows can be shared; to share any window, choose "Ubuntu on
-  Xorg" from the gear on the login screen.
+The first time you share a window, macOS asks for screen recording
+permission. Open **System Settings**, **Privacy & Security**, **Screen
+Recording**, turn on Cohort, then quit and reopen Cohort.
+
+### Windows
+
+1. Run the setup `.exe` file.
+2. The installer is not signed yet, so Windows shows "Windows protected
+   your PC". Click **More info**, then **Run anyway**.
+
+Cohort installs for your account only, so Windows does not ask for an
+administrator.
+
+If Smart App Control is on, Windows 11 blocks unsigned installers. Cohort
+cannot be installed there until the installer is signed.
+
+### Linux
+
+There are two `.deb` files: one for Intel and AMD, one for ARM. To see
+which one you need, run:
+
+```sh
+dpkg --print-architecture
+```
+
+It prints `amd64` (Intel and AMD) or `arm64` (ARM). Then install the file:
+
+```sh
+sudo apt install ./Cohort_<version>_amd64.deb
+```
+
+Window sharing works in an X11 session. On Wayland (Ubuntu's default),
+only some windows can be shared. To share any window, click the gear on
+the login screen and choose **Ubuntu on Xorg**.
 
 ### Check a download
 
-Every release lists a checksum for each of its files in
-[`SHA256SUMS`](/download/SHA256SUMS). Download it beside your files, then
-in that folder:
+Each release has a file [`SHA256SUMS`](/download/SHA256SUMS) with a
+checksum for every file. Download it to the same folder as your files,
+then run in that folder:
 
 ```sh
 shasum -a 256 -c SHA256SUMS --ignore-missing    # macOS
 sha256sum -c SHA256SUMS --ignore-missing        # Linux
 ```
 
-Each file you downloaded says `OK`.
+Each file you downloaded shows `OK`.
 
 ## One line
 
-Linux and macOS:
+On Linux and macOS:
 
 ```sh
 curl -fsSL https://riglabs.space/install.sh | sh
 ```
 
-Windows (PowerShell):
+On Windows, in PowerShell:
 
 ```powershell
 irm https://riglabs.space/install.ps1 | iex
 ```
 
-It:
+The script does this:
 
-1. Downloads the `cohort` command for this system and checks it against the
-   release's `SHA256SUMS`; a file that does not match installs nothing.
-2. Installs it for you alone: `~/.local/bin/cohort`, or
-   `%LOCALAPPDATA%\Programs\Cohort\cohort.exe` on Windows, and puts that
-   folder on your PATH for new terminals.
-3. On Linux, offers to install what Cohort reads with - `tesseract-ocr`
-   (images and scanned pages), `tshark` (packet captures), `poppler-utils`
-   (sealed PDFs) - with `apt`. It asks first; Enter skips.
-4. Signs this machine in: it prints a link, which you open on any device
+1. Downloads the `cohort` command for your system and checks it against
+   the release's `SHA256SUMS`. If the file does not match, it installs
+   nothing.
+2. Installs the command for your account only, and adds its folder to your
+   PATH for new terminals:
+   - Linux and macOS: `~/.local/bin/cohort`
+   - Windows: `%LOCALAPPDATA%\Programs\Cohort\cohort.exe`
+3. On Linux, offers to install these programs with `apt`. It asks first.
+   Press Enter to skip.
+   - `tesseract-ocr`: reads text in images and scanned pages.
+   - `tshark`: reads packet captures.
+   - `poppler-utils`: prepares PDFs when a mask hides parts of them.
+4. Signs the machine in. It prints a link. Open the link on any device
    where you are signed in to Cohort, and approve.
-5. Turns on `cohort serve enable` and says what serves this machine.
+5. Runs `cohort serve enable`, then shows what serves this machine.
 
-Run it again to upgrade: what serves stops, the new command is installed
-and the service starts again.
+To upgrade, run the same line again. It stops the service, installs the
+new command, and starts the service again.
 
 ### Options
 
-Piped into `sh`, options go after `-s --`:
+When you pipe the script into `sh`, put options after `-s --`:
 
 ```sh
 curl -fsSL https://riglabs.space/install.sh | sh -s -- --no-service
 ```
 
-| Option | |
-|---|---|
-| `--version V` | install version V |
-| `--no-service` | install and sign in; serve later with `cohort serve enable` |
-| `--no-deps` | do not offer the Linux programs |
-| `--uninstall` | stop the service and remove the command |
+| Option | What it does |
+| --- | --- |
+| `--version V` | Installs version V. |
+| `--no-service` | Installs and signs in, but does not start the service. Start it later with `cohort serve enable`. |
+| `--no-deps` | Does not offer the Linux programs. |
+| `--uninstall` | Stops the service and removes the command. |
 
-On Windows, run the script as a script block to pass them:
+On Windows, run the script as a script block to pass options:
 
 ```powershell
 & ([scriptblock]::Create((irm https://riglabs.space/install.ps1))) -NoService
 ```
 
-(`-Version`, `-NoService`, `-Uninstall`.)
+The Windows options are `-Version`, `-NoService` and `-Uninstall`.
 
 ## The service
 
 `cohort serve enable` runs `cohort serve` as a service of your account:
 
-- **Linux:** a systemd user service, `cohort-serve`, from boot with nobody
-  logged in. Where your account may not turn that on itself, it says the
-  one line that does: `sudo loginctl enable-linger <you>`.
-- **macOS:** a LaunchAgent, from your login.
-- **Windows:** started at your sign-in.
+| System | How it runs |
+| --- | --- |
+| Linux | A systemd user service, `cohort-serve`. It runs from boot, even when nobody is logged in. If your account cannot turn that on, the command prints the line to run: `sudo loginctl enable-linger <you>`. |
+| macOS | A LaunchAgent. It starts when you log in. |
+| Windows | It starts when you sign in to Windows. |
 
-It waits for this machine to be signed in, and a sign-out does not end it.
-If the Cohort app also runs on the machine, the app serves while it is open
-and the service takes over when it quits.
+The service waits until the machine is signed in to Cohort. Signing out
+of Cohort does not stop it.
+
+If the Cohort app is also installed on the machine, the app serves the
+machine while it is open. When you quit the app, the service takes over.
 
 ```sh
-cohort serve status     # who serves this machine, and whether the service is on
-cohort serve disable    # stop the service and take it away
+cohort serve status     # what serves this machine, and whether the service is on
+cohort serve disable    # stop the service and remove it
 ```
+
+See [Serving](/docs/cli/serve/) for more.
 
 ## Uninstall
 
@@ -132,6 +167,6 @@ cohort serve disable    # stop the service and take it away
 curl -fsSL https://riglabs.space/install.sh | sh -s -- --uninstall
 ```
 
-This stops the service and removes the command. What the machine keeps of
-Cohort - its sign-in, its settings - stays; `cohort logout` first signs it
-out.
+This stops the service and removes the command. The machine's sign-in and
+settings stay on the machine. To remove the sign-in too, run
+`cohort logout` first.

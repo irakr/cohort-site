@@ -7,9 +7,9 @@ import { docsNav, docsHref } from '../../docsNav';
 
 const pages = new Map((await getCollection('docs')).map((d) => [d.id, d.data]));
 const starts = [
-  { id: 'install', title: 'Install', line: 'The app on a computer, or one line on a server.', icon: 'M12 3v12M7 10l5 5 5-5M5 21h14' },
+  { id: 'install', title: 'Install', line: 'The app on your computer, or one command on a server.', icon: 'M12 3v12M7 10l5 5 5-5M5 21h14' },
   { id: 'masks', title: 'Data masking', line: 'Hide secrets before anything leaves your machine.', icon: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 8v8M8.5 14l7-4M8.5 10l7 4' },
-  { id: 'agents/mcp', title: 'Connect an outside agent', line: 'Claude Code, Claude Desktop or Cursor over MCP.', icon: 'M12 8V4H8M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM9 13v2M15 13v2' },
+  { id: 'api/mcp', title: 'Connect over MCP', line: 'Use your files from Claude Desktop, Claude Code or Cursor.', icon: 'M12 8V4H8M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM9 13v2M15 13v2' },
 ].filter((s) => pages.has(s.id));
 const groups = docsNav
   .map((g) => ({ label: g.label, pages: g.pages.filter((p) => pages.has(p)).map((p) => ({ id: p, ...pages.get(p)! })) }))

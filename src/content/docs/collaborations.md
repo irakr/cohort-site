@@ -1,168 +1,202 @@
 ---
 title: Collaborations
-description: Work with other people in a collaboration - who is in it, sharing and asking, how long a share lasts, and talking about what is shared.
+description: Work with other people - invite them, share files and logs, ask for what you need, and talk about it.
 ---
 
-A collaboration is where you work with other people. Everything in it is
-shared on purpose, by the person it belongs to, and only for as long as
-they say.
+A collaboration is a place where you work with other people. Nothing is in
+it until someone shares it, and each share lasts only as long as the person
+who shared it says.
 
-- **Host:** the person who made the collaboration. The host lets people
-  in, edits its name and brief, archives and deletes it. Being host gives
-  no access to anyone's files.
-- **Member:** a person in it. Members see what is shared with them and
-  ask for more.
-- **Guest:** someone who came in by a link with a name only, no account.
-  A guest is in that one collaboration and nothing else.
-- **Holder:** the person an artifact belongs to. Only the holder decides
-  who reads it, under which mask and for how long.
+## Who is who
 
-Members are always shown by name. Nobody sees a collaboration they are
-not in, and there is no list of collaborations to browse or join.
+| Role | Who it is | What they can do |
+| --- | --- | --- |
+| **Host** | The person who made the collaboration. | Invite and remove people, edit the name and brief, archive, restore and delete it. Being host gives no access to other people's files. |
+| **Member** | A person in the collaboration. | See what is shared with them, share their own things, and ask for more. |
+| **Guest** | Someone who joined by a link with only a name, no account. | Read what is shared with them, comment and talk, in that one collaboration only. A guest cannot share. |
+| **Holder** | The person a shared file or log belongs to. | Decide who reads it, under which mask, and for how long. |
+
+People are always shown by name. You see only the collaborations you are in.
+There is no list of collaborations to browse or join.
+
+## Example
+
+Sam has a server problem and wants help from Alex.
+
+1. Sam makes a collaboration called **Checkout errors** and invites Alex.
+2. Sam shares `app.log` with Alex for **1 day**, under the **Safe default**
+   mask. Passwords and email addresses in the log are hidden.
+3. Alex reads the log, selects lines 40 to 52 and adds a comment: "The
+   timeout starts here."
+4. Alex asks Sam for `nginx.conf`. Sam picks **1 day** and clicks
+   **Approve**. Alex can now open it.
+5. After a day, both shares end on their own. The comments stay.
 
 ## Make a collaboration
 
-1. In the sidebar, press **+** beside **Collaborations**.
-2. Give it a **Name**, and a **Description** if you like (this is its
-   brief).
-3. Under **People**, add anyone by username or email.
-4. Press **Create**.
+1. In the sidebar, click **+** beside **Collaborations**.
+2. Enter a **Name**. You can add a **Description** (this is the brief).
+3. Under **People**, add people by username or email.
+4. Click **Create**.
 
-You can also start from what you want to share: tick files in a source's
-Files, press **Share**, choose **New collaboration** (or **Existing
-collaboration**), then **Next**. The collaboration opens on its Share
-dialog with your picks ticked.
+You can also start from the files you want to share:
 
-## Who is in it
+1. Open a source's **Files** and tick the files.
+2. Click **Share**.
+3. Choose **New collaboration** or **Existing collaboration**, then click
+   **Next**.
+
+The collaboration opens with its **Share** dialog, and your files are
+already ticked.
+
+## Invite people
 
 Open the collaboration's **...** menu, then **Members**. The host can:
 
-- **Invite** a person by username or email. Someone with an account is
-  in at once. An email address with no account becomes a link bound to
-  that address: it works for 7 days, once, and only for that address. The
-  person shows under **Not yet in** until they come.
-- **Copy link**: a link anyone may use, for a week and up to ten people.
-  **Revoke** ends a link.
-- **Hand over** the collaboration to another member, or **Remove** one.
+- **Invite** a person by username or email.
+  - A person with an account is in at once.
+  - An email address with no account gets a link. The link works once,
+    for 7 days, and only for that address. The person shows under
+    **Not yet in** until they join.
+- **Copy link**: a link anyone can use. It works for a week and for up to
+  ten people. **Revoke** ends a link.
+- **Hand over**: make another member the host.
+- **Remove**: take a person out.
 
-A person opening a link in a browser needs no install: the web app opens
-it. Signed out, they can register, sign in, or **Join as a guest** with a
-name. A link that expired, ran out, was revoked or points to an archived
-collaboration says nothing about which.
+A person who opens a link needs nothing installed. The link opens in the
+web app. If they are not signed in, they can register, sign in, or click
+**Join as a guest** and give a name.
 
-## Share
+If a link has expired, been used up, been revoked, or points to an archived
+collaboration, it shows the same message in each case. It does not say which.
 
-Share opens one dialog: from the **...** menu (**Share**), from the
-**Share** button on the Overview or on a tab, or from an item's own
-**...** menu.
+## Share something
 
-1. **Share with:** **Everyone in the collaboration** (including whoever
-   comes in later), or **Only these**, then the people by name. The host
-   can name people not in it yet; they are invited first.
-2. **Items:** tick what to share. Each file has its own mask (see
-   [Masks](/docs/masks/)). Files of a kind masks do not work on (a video,
-   an archive) are marked **No mask, download only**.
-3. **Share duration:** 15 min, 1 hour, 1 day, 1 week, **Custom** (from a
-   minute to a year), or **Until unshared**. Until unshared asks you to
-   confirm, since it never ends on its own.
-4. Press **Share**.
+You can open the **Share** dialog in several ways: from the **...** menu
+(**Share**), from the **Share** button on the Overview or on a tab, or from
+an item's own **...** menu.
 
-If a step fails, the dialog says which, and **Share** again goes on from
-there.
+1. **Share with:** choose **Everyone in the collaboration** (this includes
+   people who join later), or **Only these** and type the people's names.
+   The host can name people who are not in the collaboration yet. They are
+   invited first.
+2. **Items:** tick what to share. Each file has its own mask. See
+   [Masks](/docs/masks/). Files that masks do not work on, such as an
+   archive, are marked **No mask, download only**.
+3. **Share duration:** choose how long the share lasts (see the table
+   below).
+4. Click **Share**.
 
-### Ending a share
+If a step fails, the dialog says which one. Click **Share** again to go on
+from that step.
 
-The holder ends a share in one click:
+| Share duration | Ends |
+| --- | --- |
+| 15 min, 1 hour, 1 day, 1 week | After that time. |
+| **Custom** | After the time you set, from 1 minute to 1 year. |
+| **Until unshared** | Only when you end it. Cohort asks you to confirm. |
 
-- On the item's bar, change who has it, or the time left.
-- **...**, **Unshare** ends its shares with people here. The item stays
-  in the collaboration, yours alone, and you can **Share again** later.
-- **...**, **Delete** takes the item out of this collaboration and ends
-  every share on it here. An artifact in no collaboration any more is put
-  away.
+### End a share
 
-A share also ends when its time runs out, when the collaboration is
-archived, and when the holder leaves. Ended shares show under **Ended**
-on the Overview, with **Ask again** for the person who held it and
-**Share again** for the holder.
+Only the holder can end a share. Each way takes one click:
 
-### Keeping a copy
+- On the item's bar, change who has it, or change the time left.
+- **...**, **Unshare**: ends the item's shares with people here. The item
+  stays in the collaboration, visible only to you. You can share it again
+  later.
+- **...**, **Delete**: removes the item from this collaboration and ends
+  every share on it here. If the item is then in no collaboration, Cohort
+  puts it away.
 
-Reading a file does not include keeping it. In a file's **...** menu,
-**Download** asks the holder first; once they approve, you can download
-it for as long as they allow. What you get is the file as it is shared,
-under its mask. A PDF whose mask hides something is shown as pages and
-cannot be downloaded.
+A share also ends:
 
-## Ask
+- when its time runs out,
+- when the host archives the collaboration,
+- when the holder leaves the collaboration.
 
-Ask when you need something someone else has:
+Ended shares show under **Ended** on the Overview. The person who had it
+can click **Ask again**. The holder can click **Share again**.
 
-- On the Overview, **Ask**, then **File or folder**, **App window** or
-  **Device access**. Each tab has its own **Ask** too; the Logs and
-  Traffic tabs ask for a log or for traffic.
-- Ask one person, or the whole collaboration: then anyone who has it
-  answers, each with a share of their own.
-- Name the file or its path, or if you do not know either, describe it.
-  Say why you need it. Then **Request access**.
+### Download a copy
 
-The ask never says how long; the holder does.
+Being able to read a file does not mean you can keep a copy.
+
+1. In the file's **...** menu, click **Download**.
+2. Cohort asks the holder first.
+3. Once the holder approves, you can download the file for as long as they
+   allow.
+
+You get the file as it is shared, with its mask applied. A PDF whose mask
+hides something is shown as pages, and cannot be downloaded.
+
+## Ask for something
+
+1. On the Overview, click **Ask**, then **File or folder**, **App window**
+   or **Device access**. Each tab also has its own **Ask** button. The Logs
+   and Traffic tabs ask for a log or for traffic.
+2. Choose whom to ask: one person, or the whole collaboration. If you ask
+   the whole collaboration, anyone who has the file can answer, each with a
+   share of their own.
+3. Give the file's name or path. If you do not know either, describe the
+   file.
+4. Say why you need it.
+5. Click **Request access**.
+
+You do not choose how long you get it. The holder does.
 
 ## Answer an ask
 
-Asks to you wait in the requests strip under the collaboration's bar:
-who asks, for what, and their reason.
+Asks to you show in the requests strip, under the collaboration's name. Each
+one shows who asks, what they want, and why.
 
-- **Find** looks for the file on all your machines, **Browse** lets you
-  pick any file instead, and only you decide which file the ask means.
-- Pick the **Share duration** and the **Content mask/filter**.
-- **Preview** opens the file as it would leave, with the Mask panel, to
-  set exactly what they get.
-- **Approve** shares it. **Deny** says no.
-- An ask to the whole collaboration also has **Dismiss**: it leaves your
-  strip, and nobody is told.
+1. Choose the file. Only you decide which file the ask means.
+   - **Find** looks for it on all your machines.
+   - **Browse** lets you pick any file instead.
+2. Choose the **Share duration** and the **Content mask/filter**.
+3. Optional: click **Preview** to see the file as the other person will see
+   it. The Mask panel opens, so you can change exactly what they get.
+4. Click **Approve** to share it, or **Deny** to say no.
 
-Nothing answers an ask by itself.
+An ask to the whole collaboration also has **Dismiss**. It removes the ask
+from your strip, and nobody is told.
 
-## Inside a collaboration
+Cohort never answers an ask for you.
 
-The tabs across the top:
+## Tabs in a collaboration
 
-- **Overview:** what is shared here, grouped by kind, with Live now, the
-  latest Activities and messages, what you asked for (Waiting) and what
-  ended.
-- **Brief:** what the collaboration is about.
-- **Activities:** who shared what with whom, who opened what, what
-  ended, with quick actions on each line.
-- One tab per kind shared, such as Files, Logs, Traffic and Screens.
-- **Conversation:** the collaboration's chat.
-- **All comments:** every comment thread on files here, newest first.
-- **Search:** names, comments, messages and people you can already see.
-  Press `/` to open it.
+| Tab | What it shows |
+| --- | --- |
+| **Overview** | What is shared here, grouped by kind. **Live now**, the latest activities and messages, your asks still waiting (**Waiting**), and shares that ended (**Ended**). |
+| **Brief** | What the collaboration is about. |
+| **Activities** | Who shared what with whom, who opened what, and what ended. Each line has quick actions. |
+| Files, Logs, Traffic, Screens, ... | One tab for each kind of thing shared here. |
+| **Conversation** | The collaboration's chat. |
+| **All comments** | Every comment thread on files here, newest first. |
+| **Search** | Names, comments, messages and people you can already see. Press `/` to open it. |
 
 ## Comments and commands
 
-Select lines in a text file, then:
+Select lines in a text file. Then click:
 
-- **Comment** opens a thread on those lines. Everyone the file is shared
-  with reads and answers it. A comment on a changed file is marked
-  **Older version**.
-- **Command** offers a command to the holder. Cohort never runs it: the
-  holder copies it and runs it themselves, or dismisses it. Its status is
-  sent, copied or dismissed, never "ran". A command from an agent that is
-  hard to undo is marked, and copying it asks first.
+- **Comment** to start a thread on those lines. Everyone the file is shared
+  with can read and answer it. If the file changes later, the comment is
+  marked **Older version**.
+- **Command** to suggest a command to the holder, for example
+  `sudo systemctl restart nginx`. Cohort never runs it. The holder copies it
+  and runs it themselves, or dismisses it. Its status is sent, copied or
+  dismissed, never "ran". If an agent suggests a command that is hard to
+  undo, it is marked, and Cohort asks before you copy it.
 
-Type `@` in any message or comment to mention a person or an artifact.
-A person mentioned is told, if they can read the message.
+Type `@` in any message or comment to mention a person or a file. The
+person is told, if they can read the message.
 
-## Archive, restore, leave
+## Archive, restore, leave, delete
 
-- **Archive** (host): every share, ask and link in it ends, and guests
-  leave. Its people, items and conversation stay, read only.
-- **Restore** (host): the collaboration is open again. Nothing that
-  ended comes back; share again what you want shared.
-- **Leave collaboration** (member): your shares here end, and what you
-  shared leaves with you.
-- **Delete collaboration** (host): it goes for everyone.
+| Action | Who | What happens |
+| --- | --- | --- |
+| **Archive** | Host | Every share, ask and link in it ends. Guests leave. The people, items and conversation stay, read only. |
+| **Restore** | Host | The collaboration opens again. Nothing that ended comes back. Share again what you want shared. |
+| **Leave collaboration** | Member | Your shares here end, and what you shared leaves with you. |
+| **Delete collaboration** | Host | The collaboration is gone for everyone. |
 
 Archived collaborations are under **Archived** in the sidebar.

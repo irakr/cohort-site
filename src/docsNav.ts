@@ -9,6 +9,7 @@ export const docsNav: { label: string; pages: string[] }[] = [
   { label: 'Your realm', pages: ['sources', 'files', 'logs', 'events', 'screens', 'labels'] },
   { label: 'Sharing', pages: ['collaborations', 'masks'] },
   { label: 'AI agents', pages: ['agents', 'cohort-ai', 'agents/mcp'] },
+  { label: 'Realm API', pages: ['api', 'api/settings', 'api/actions', 'api/queries', 'api/mcp', 'api/workflows'] },
   { label: 'Command line', pages: ['cli', 'cli/serve', 'cli/commands'] },
   { label: 'Hosting', pages: ['hosting/hub', 'hosting/web-app'] },
 ];

@@ -1,145 +1,199 @@
 ---
 title: Sources and machines
-description: "Where your things come from: your machines, Google Drive accounts and uploads, with each machine's Overview and Stats."
+description: "Your machines, Google Drive accounts and uploads: add them, see each machine's Overview and Stats, and choose what others learn about them."
 ---
 
 import AppShot from '../../components/shots/AppShot.astro';
 
-A source is a place Cohort reaches your things in. Your sources are listed
-in the sidebar under **Sources** and on your Overview under **Your
-sources**:
+A source is a place where Cohort finds your things. You see your sources in
+the sidebar under **Sources**, and on your Overview under **Your sources**.
 
-- **A machine**: each computer or server of yours that runs Cohort, the
-  desktop app or the `cohort` command. Its files, logs, traffic, windows
-  and health are read there, on the machine, and nothing leaves it until
-  you share it.
-- **A Google Drive account**: read by Cohort with your permission, read
-  only. You can connect more than one.
-- **Uploads**: what you shared from the web app, kept encrypted by Cohort
-  for 30 days.
+| Source | What it is |
+| --- | --- |
+| **A machine** | A computer or server of yours that runs Cohort (the desktop app or the `cohort` command). Its files, logs, traffic, windows and stats are read on the machine itself. Nothing leaves it until you share it. |
+| **A Google Drive account** | Cohort reads it with your permission, and never changes it. You can connect more than one. |
+| **Uploads** | Files you shared from the web app. Cohort keeps them encrypted for 30 days. |
 
-Under each source in the sidebar is its **Files**. A machine also has
-**Stats**, **Logs**, **Traffic**, **Screens**, **Media** and **Events**,
-each a page of its own. The chevron beside a source's name in
-its title opens the same list.
+Click a source in the sidebar to open its **Overview**. Its other pages
+are listed under it in the sidebar. You can also click the chevron beside
+the source's name at the top of the page to open a menu of its pages.
+
+- Every source has **Overview** and **Files**.
+- A machine also has **Stats**, **Logs**, **Traffic**, **Screens**,
+  **Media** and **Events**.
 
 ## Add a source
 
-Choose **+** beside **Sources** in the sidebar (**Add source**):
+Click **+** beside **Sources** in the sidebar. This opens **Add source**.
 
-- **Machine**: **Download Cohort** for a computer, or on a server run
-  `cohort login` (see [Install](/docs/install/)). The machine is a source as
-  soon as it signs in.
-- **Cloud account**: **Google Drive**. Google's page opens; choose the
-  account and allow Cohort to read it. Cohort says when it is connected.
+To add a machine:
+
+- On a computer: click **Download Cohort**, install the app and sign in.
+- On a server: run `cohort login` there (see [Install](/docs/install/)).
+
+The machine becomes a source as soon as it signs in.
+
+To add a Google Drive account:
+
+1. Under **Cloud account**, click **Connect** on **Google Drive**.
+2. Google's page opens. Choose the account and allow Cohort to read it.
+3. Cohort shows when the account is connected.
 
 ## A machine's Overview
 
 <AppShot />
 
-Opening a machine shows what is going on there, without opening anything:
+When you open a machine, its Overview shows what is going on there. You do
+not need to open anything else.
 
-- **Notifications**: alarms still raised and artifacts that need a look
-  (missing, moved, unreadable or of another kind) first, then what happened
-  there by day. Each day shows its newest two; **N more** opens the rest.
-  What came since you last looked is bold, with "N new" beside the
-  heading.
-- **Recent artifacts**: what someone reads or watches now, or the machine
-  sends, first; then what you opened or made lately.
+**Notifications** lists:
 
-**New artifact** and a search are at the top. See [Files](/docs/files/) for
-what New artifact makes.
+- First, what needs you now: alarms that are still raised, and artifacts
+  that need a look (missing, moved, unreadable, or now another kind of
+  file).
+- Then what happened on the machine, grouped by day. Each day shows its
+  newest two items. Click **N more** to see the rest.
+
+New items since your last visit are in bold, and the heading shows
+"N new".
+
+**Recent artifacts** lists first what someone is reading or watching now,
+or what the machine is sending. Then it lists what you opened or made
+lately.
+
+**New artifact** and a search box are at the top. See
+[Files](/docs/files/#new-artifact) for what New artifact makes.
 
 ### The side pane
 
-On the right, each card folds and unfolds from the chevron in its head:
+The side pane on the right has four cards. Click the chevron on a card to
+fold or unfold it.
 
-- **System Info**: **Status**, **Uptime** and **Last seen**; unfolded, the
-  account Cohort runs as there, its CPU, memory and largest disk.
-- **Stats**: CPU, memory and the fullest disk as rings, and the network
-  rate, with how the machine is overall beside the heading (**Healthy**,
-  **Under strain**, or a critical alarm raised). It opens the Stats page.
-- **Runs here**: the agents this machine runs, and its live shares (logs, traffic, windows, events), when there are any.
-- **Settings**, folded at first:
-  - **Display name**: what others are shown, if you show them anything
-    (see [below](#what-others-learn-of-a-source)).
-  - **Shown to**: the people who see that display name.
-  - **From my other devices**: what this machine accepts from your other
-    devices, such as making a log or an event here: **Everything**, **Logs
-    and windows**, or **Nothing**. A clock shows until the machine has
-    taken a change.
-  - **Agent permissions**: for all your agents, and for each one, whether
-    they know this source is there (**Visible**) and how far they look in
-    it (**Search**: **Off**, **Home** or **Whole machine**; a Google Drive
-    account is **Off** or **On**). See [Agents](/docs/agents/).
+| Card | What it shows |
+| --- | --- |
+| **System Info** | **Status**, **Uptime** and **Last seen**. Unfolded, it also shows the account Cohort runs as on the machine (**User**), its **CPU**, **Memory** and largest **Disk**. |
+| **Stats** | CPU, memory and the fullest disk as rings, and the network rate. Beside the heading: **Healthy**, **Under strain** or **Critical alarm raised**. Click the card to open the Stats page. |
+| **Runs here** | The agents this machine runs, and its live shares (logs, traffic, windows, events), if there are any. |
+| **Settings** | Folded at first. See below. |
 
-**Hide the side pane** at its top hides it; the icon at the page's top
-right shows it again.
+**Settings** has:
+
+- **Display name**: the name other people see for this machine, if you
+  show it to anyone. See [What others learn of a source](#what-others-learn-of-a-source).
+- **Shown to**: the people who see the display name.
+- **From my other devices**: what this machine accepts from your other
+  devices, for example making a log or an event on it. Choose
+  **Everything**, **Logs and windows** or **Nothing**. A clock shows until
+  the machine has applied the change.
+- **API**: what programs can reach on this machine through the realm's
+  API. See [What programs reach](/docs/api/settings/).
+- **Agent permissions**: for all your agents, or for one agent:
+  - **Visible**: whether they know this source exists.
+  - **Search**: how far they can look. On a machine: **Off**, **Home** or
+    **Whole machine**. On a Google Drive account: **Off** or **On**.
+
+  See [Agents](/docs/agents/).
+
+To hide the side pane, click **Hide the side pane** at its top. To bring
+it back, click the icon at the top right of the page.
 
 ## Stats
 
-A machine's **Stats** page has charts for **CPU**, **Memory**, **Disk** and
-**Network**, then **Processes**, **Volumes** and **Interfaces**. Raised
-alarms are listed first, and an alarm of the CPU or Memory module shows as a
-band on its chart.
+A machine's **Stats** page shows:
 
-On a chart:
+- charts for **CPU**, **Memory**, **Disk** and **Network**,
+- **Processes**, **Volumes** and **Interfaces** below them.
 
-- Scroll down to see a longer span of time, up to narrow it, around the
-  moment under the pointer. A pinch on a trackpad does the same.
-- Scroll sideways, use Shift with the wheel, or drag the chart or the thin
-  bar under it, to move through time.
-- Point at the chart for the values at that moment.
-- **Expand** puts a chart first and larger; **Collapse** puts it back.
+Raised alarms are listed first. An alarm about CPU or memory also shows as
+a band on its chart.
 
-The readings go back 30 days: one every few seconds for the last five
-minutes, per minute for a day, then every ten minutes.
+To use a chart:
 
-**Processes** lists the busiest processes with **Name**, **CPU**,
-**Memory**, **PID** and **User**; click a heading to sort. Cohort's own are
-marked. **Volumes** shows how full each disk is, amber at 90% and red at 95%.
-**Interfaces** shows each network interface's traffic.
+| To do this | Do this |
+| --- | --- |
+| See a longer span of time | Scroll down over the chart, or pinch on a trackpad. |
+| See a shorter span | Scroll up over the chart, or pinch. |
+| Move back or forward in time | Scroll sideways, hold Shift and scroll, or drag the chart or the thin bar under it. |
+| See the values at one moment | Point at the chart. |
+| Make one chart larger | Click **Expand** on the chart. **Collapse** puts it back. |
 
-For alarms that tell you when something goes wrong, see
+Zooming keeps the moment under the pointer in place.
+
+Readings go back 30 days:
+
+| Age | One reading every |
+| --- | --- |
+| Last 5 minutes | few seconds |
+| Last day | minute |
+| Up to 30 days | 10 minutes |
+
+**Processes** lists the busiest processes, with **Name**, **CPU**,
+**Memory**, **PID** and **User**. Click a heading to sort. Cohort's own
+processes are marked.
+
+**Volumes** shows how full each disk is. It turns amber at 90% and red at
+95%.
+
+**Interfaces** shows the traffic of each network interface.
+
+To be told when something goes wrong, set up alarms. See
 [Events](/docs/events/).
 
-## When a machine is away
+## When a machine is offline
 
-A machine is online while Cohort runs on it. The desktop app keeps running
-in the menu bar or system tray when you close its window; on a server,
-`cohort serve` does the same (see [Serving](/docs/cli/serve/)).
+A machine is online while Cohort runs on it. When you close the desktop
+app's window, the app keeps running in the menu bar or system tray. On a
+server, `cohort serve` keeps it online (see [Serving](/docs/cli/serve/)).
 
-When it stops, or the machine sleeps or loses its network, it turns grey in
-the sidebar within half a minute. What you shared from it stays shared, but
-people see it as not available from you until the machine is back. A file
-someone opened before may still open from Cohort's last copy, marked as the
-latest version Cohort has.
+If Cohort stops, or the machine sleeps or loses its network, the machine
+turns grey in the sidebar within 30 seconds.
 
-**Sign out** in the machine's title menu signs that machine out of your
-account (see [Sign in](/docs/sign-in/#sign-out-and-remove)).
+What you shared from it stays shared. But other people see it as not
+available until the machine is back. A file someone opened before may
+still open from Cohort's last copy. It is then marked as the latest
+version Cohort has.
+
+To sign a machine out of your account, click **Sign out** in the menu of
+the chevron beside its name (see
+[Sign in](/docs/sign-in/#sign-out-and-remove)).
 
 ## Google Drive
 
-A connected Google Drive account is browsed like any source: **My Drive**
-and **Shared with me**. You can also paste a Drive link onto Cohort to open
-that file (see [Files](/docs/files/#drop-and-paste)). Google Docs, Sheets and
-Slides are listed as what they are and never converted.
+You browse a connected Google Drive account like any source, from **My
+Drive** and **Shared with me**.
 
-Cohort keeps the sign-in; no app of yours holds it. If Google ends it, the
-account is marked **Sign-in expired** in amber, and its page has **Sign in
-again**.
+You can also paste a Drive link onto Cohort to open that file (see
+[Files](/docs/files/#drop-and-paste)).
 
-To disconnect, choose **End** in the account's title menu. Every share from
-it ends, and Cohort's access is revoked at Google. Nothing in your Drive is
-touched.
+Google Docs, Sheets and Slides are listed as they are. Cohort never
+converts them.
+
+Cohort's hub keeps the Google sign-in. Your apps never receive it. If
+Google ends the sign-in, the account is marked **Sign-in expired** in
+amber, and its page has **Sign in again**.
+
+To disconnect an account, click **End** in the menu of the chevron beside
+its name. This:
+
+- ends every share from that account,
+- removes Cohort's access at Google.
+
+Nothing in your Drive is changed.
 
 ## What others learn of a source
 
-By default, nothing: someone you share a file with never learns which
-machine or account it came from, its path or its address.
+By default, nothing. When you share a file, the other person never learns
+which machine or account it came from, its path, or its address.
 
-To tell someone, add them under **Shown to** in the source's Settings. They
-then see its **Display name**, which you set. Until you set one it is
-"Source 1", "Source 2" and so on, or "Google Drive 1" for an account. Take
-someone off with the cross beside their name. Your own agents see display
-names only.
+To show a source to someone:
+
+1. Open the source's **Settings**.
+2. Add the person under **Shown to**.
+
+They then see the source's **Display name**. You set this name. Until you
+do, it is "Source 1", "Source 2" and so on, or "Google Drive 1" for a
+Google Drive account.
+
+To stop showing it, click the cross beside the person's name.
+
+Your own agents see display names only.
