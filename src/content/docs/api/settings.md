@@ -24,13 +24,15 @@ You can set them in three places. A more specific place wins:
    source's page, **Settings**, **API**.
 3. **For one file or folder:** in **Files**, open the file and click
    **Info** in its bar, or go into the folder and click **Info** beside its
-   name; then **API**. A folder's setting also covers the files inside it.
+   name; then **API**. A folder's setting also covers the files and
+   folders inside it, unless they have their own.
 
 **Inherit** means "use the setting above". It shows the value it uses.
 
 Example: keep your realm on **Ask first**, and set the folder `~/reports`
 to **Open**. Programs read the files in `~/reports` at once. For anything
-else, Cohort asks you first.
+else, Cohort asks you first. Set `~/reports/drafts` to **Closed**, and
+programs cannot see that folder or anything in it.
 
 Some files are never sent, whatever you set: keys, `.env` files, and
 build folders.
