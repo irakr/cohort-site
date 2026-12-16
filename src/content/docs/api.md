@@ -125,10 +125,14 @@ day, 8 MB per saved file, 25 MB per download.
 
 Under **Control centre** in the sidebar:
 
-- **The realm:** the dashboard, for today, 7 days or 30 days.
+- **The realm:** the dashboard. Overview and Logs show today, 7 days or
+  30 days.
   - **Overview:** requests waiting for you, how many calls came in and
     were refused, how much data left, your machines, and what was reached
     most.
+  - **Topology:** a map of your programs, sources and agents, with lines
+    to the sources each can reach. Click anything to see who has access to
+    it and to change its settings.
   - **Logs:** every call, with its response and code, and your answer if
     it asked you. Search it, or filter by key or type. Click a call to see
     its request and its response.
