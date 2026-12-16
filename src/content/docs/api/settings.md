@@ -34,6 +34,9 @@ to **Open**. Programs read the files in `~/reports` at once. For anything
 else, Cohort asks you first. Set `~/reports/drafts` to **Closed**, and
 programs cannot see that folder or anything in it.
 
+Move a file to another folder and it follows the new folder's settings.
+On a machine this takes a few seconds, in Google Drive up to a minute.
+
 Some files are never sent, whatever you set: keys, `.env` files, and
 build folders.
 
