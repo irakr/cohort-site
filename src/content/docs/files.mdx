@@ -9,9 +9,10 @@ Every source has a **Files** page: a machine's disk, a Google Drive
 account, or your Uploads in the web app. It shows the files as they are
 now.
 
-When you open, share, label or give a file to an agent, it becomes an
-**artifact**. An artifact is a file or folder that Cohort follows, even if
-you rename it or move it later.
+When you open a file or a folder, share it, label it or give it to an
+agent, it becomes an **artifact**. An artifact is a file or folder that Cohort follows, even if
+you rename it or move it later. The top of a disk, **My Drive** and **Shared
+with me** are only places to start from, not artifacts.
 
 <FilesShot />
 
@@ -24,7 +25,8 @@ Open **Files** under a source in the sidebar. The toolbar has:
 | **Home**, **Top** | Go to your home folder, or to the top of the disk. On a Google Drive account these are **My Drive** and **Shared with me**. |
 | **Up**, **Refresh** | Go to the parent folder, or read the folder again. |
 | The folder's name | Click it to see the full path. |
-| **Info** | Beside the folder's name, when the folder is an artifact of yours: where it is shared, its labels, its API settings and its history, in the panel on the right. |
+| **Info** | Beside the folder's name: where the folder is shared, its labels, its API settings and its history, in the panel on the right, with **Remove** at the end. |
+| **Artifacts** | Show only the files and folders that are artifacts. |
 | **All**, **Documents**, **Images**, **Media**, **Folders**, **Archives** | Show only that kind of file. Each shows how many there are. |
 | **List**, **Grid** | Show the files as rows or as tiles. |
 | **Show hidden files** | Show files whose names start with a dot. Not on Google Drive. |
@@ -34,6 +36,8 @@ The search box at the top filters the folder you are looking at.
 The list has the columns **Name**, **Kind**, **Size**, **Modified**,
 **Shared** and **Labels**. Drag the edge of a column heading to resize it.
 Click **Name**, **Size** or **Modified** to sort.
+
+A green tick on a file or folder means it is an artifact.
 
 **Shared** shows who an artifact is shared with: their faces, a
 collaboration's icon, or a lock if only you have it.
@@ -47,6 +51,8 @@ then offers:
 
 - **Labels**: add labels (see [Labels](/docs/labels/)).
 - The agent button: give your agents access (see [Agents](/docs/agents/)).
+- **Remove**: take them out of your artifacts, if any of them are (see
+  [Remove an artifact](#remove-an-artifact)).
 - **Share**: share them in a collaboration.
 - **Clear**: untick all.
 
@@ -57,7 +63,7 @@ Click a file to open it beside the list. Its bar has:
 | Button | What it does |
 | --- | --- |
 | The agent button | Give one of your agents access to the file and tell it what to do. See [Agents](/docs/agents/). |
-| **Info** | Shows where the file is shared and with whom, its labels, its API settings, and its history (renamed, moved, replaced). |
+| **Info** | Shows where the file is shared and with whom, its labels, its API settings, and its history (renamed, moved, replaced), with **Remove** at the end. |
 | **Labels** | Add or remove labels. See [Labels](/docs/labels/). |
 | **Share** | Share it in a collaboration. See [Collaborations](/docs/collaborations/). |
 | **Hide the files** | Shows the file across the whole page. **Show the files** brings the list back. |
@@ -98,7 +104,8 @@ It then opens where it lives:
 
 Cohort never scans or indexes your disk:
 
-- A folder is listed only when you open it.
+- A folder is listed only when you open it. Opening it does not read what
+  is inside its subfolders.
 - A search first uses your system's own search (Spotlight on macOS,
   Windows Search, `locate` on Linux). Only if that finds nothing does
   Cohort look through folders itself.
@@ -113,6 +120,7 @@ How long Cohort keeps tracking it:
 | --- | --- |
 | Made with **New artifact** | Until you remove it. |
 | Has a label | While it has a label. |
+| Has API settings of its own | While it has them. |
 | Shared, given to an agent, or asked for | While the share, access or request lasts. |
 | Among your 20 most recently used | While it stays among them. |
 | Anything else | Let go after 90 days without use. |
@@ -151,8 +159,21 @@ and **Shared**.
 Each row's **...** menu has **Show in** (opens it in its source) and
 **Remove**.
 
-**Remove** takes an artifact out of your artifacts. Its shares, agents'
-access and labels end. The file itself stays where it is.
+## Remove an artifact
+
+**Remove** takes an artifact out of your artifacts. You find it:
+
+- in **Files**, in the bar at the bottom when you tick files or folders;
+- at the end of a file's or folder's **Info**;
+- in the **...** menu of its row in the artifacts list, and on a machine's
+  **Logs**, **Traffic** and other pages.
+
+Its shares, agents' access, labels and API settings end. The file or
+folder itself stays where it is. If you open it again, it becomes an
+artifact again, with nothing shared or set on it.
+
+If it was **Closed** to programs, or its **Write** was **Off**, it follows
+the folder it is in from then on. Cohort tells you before you confirm.
 
 ## When a file changed outside Cohort
 

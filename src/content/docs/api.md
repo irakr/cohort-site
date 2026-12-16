@@ -129,7 +129,8 @@ Under **Control centre** in the sidebar:
   calls.
 - **API:** every call, what it reached and why any were refused, and for
   a call that asked you, your answer and when; your defaults, machines
-  and limits.
+  and limits. Click a call to see its request and its response.
 - **Credentials:** your keys and signed-in apps.
 
-Calls are kept for 30 days.
+Calls are kept for 30 days. What is inside your files is never kept with
+them: a call that read a file shows its size, such as `[1 KB, not kept]`.
