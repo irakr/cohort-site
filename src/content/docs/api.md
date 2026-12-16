@@ -100,7 +100,7 @@ Every action is `POST /api/actions/<action>` with a JSON body.
 ## Limits
 
 These apply to all your keys and apps together. Change them under
-**Control centre**, **API**, **Limits and asks**.
+**Control centre**, **API settings**.
 
 | Limit | Default |
 | --- | --- |
@@ -119,18 +119,22 @@ day, 8 MB per saved file, 25 MB per download.
 - See what a mask hides, or read secret files such as keys or `.env`.
 - Change your settings, make keys, share with other people, or answer
   requests for you.
-- Replace or delete files.
+- Delete files, or write to one where you have not turned on **Write**.
 
 ## See what programs do
 
 Under **Control centre** in the sidebar:
 
-- **The realm:** requests waiting for you, your machines, and today's
-  calls.
-- **API:** every call, what it reached and why any were refused, and for
-  a call that asked you, your answer and when; your defaults, machines
-  and limits. Click a call to see its request and its response.
+- **The realm:** the dashboard, for today, 7 days or 30 days.
+  - **Overview:** requests waiting for you, how many calls came in and
+    were refused, how much data left, your machines, and what was reached
+    most.
+  - **Logs:** every call, with its response and code, and your answer if
+    it asked you. Search it, or filter by key or type. Click a call to see
+    its request and its response.
 - **Credentials:** your keys and signed-in apps.
+- **API settings:** your defaults, what each machine allows, and the
+  limits.
 
 Calls are kept for 30 days. What is inside your files is never kept with
 them: a call that read a file shows its size, such as `[1 KB, not kept]`.

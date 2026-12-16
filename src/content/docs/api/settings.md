@@ -18,8 +18,8 @@ Each file, folder and log has three settings:
 
 You can set them in three places. A more specific place wins:
 
-1. **For everything:** **Control centre**, **API**, **The realm's
-   defaults**.
+1. **For everything:** **Control centre**, **API settings**,
+   **Defaults**.
 2. **For one source** (a machine, a Google Drive, your uploads): the
    source's page, **Settings**, **API**.
 3. **For one file or folder:** in **Files**, open the file and click
@@ -103,14 +103,14 @@ folded. Then:
 The program waits up to 10 minutes for your answer. If you answer later
 (within a day), the program finds out through `events`.
 
-Each answer is kept with the call on the **API** page: **Allowed once**,
+Each answer is kept with the call in **The realm**, **Logs**: **Allowed once**,
 **Allowed always**, **Denied**, or **Waiting on you**, with when you
 answered. Setting **Allow always** in the file's or folder's **Info**
 also lets through the writes waiting there.
 
 ## Machines
 
-On **Control centre**, **API**, **Machines**, each machine has:
+On **Control centre**, **API settings**, **Machines**, each machine has:
 
 - **Stats and alarms:** programs can read its CPU, memory, disk, network
   and alarms. Off by default.
@@ -120,7 +120,7 @@ On **Control centre**, **API**, **Machines**, each machine has:
 
 ## Limits
 
-On **Control centre**, **API**, **Limits and asks**:
+On **Control centre**, **API settings**:
 
 | Setting | Default |
 | --- | --- |
