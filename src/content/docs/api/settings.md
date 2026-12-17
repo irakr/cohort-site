@@ -45,7 +45,7 @@ build folders.
 When a program reads something set to **Ask first**, its call waits and
 Cohort asks you:
 
-- on **Control centre**, **The realm**, under **Waiting on you**,
+- on your **Overview**, under **Waiting on you**,
 - and as a notification on your devices.
 
 You see which key or app asks, what it wants, and its reason. Choose how
@@ -91,7 +91,7 @@ write itself.
 
 ### When a write asks you
 
-With **Ask each time**, the write shows on **The realm** under **Waiting
+With **Ask each time**, the write shows on your **Overview** under **Waiting
 on you**, and as a notification. Each row is one line: what the write
 does (**Create**, **Replace** or **Add to**), the file, which key or app
 asks, and the size. Click the row to see the change, line by line, as in
@@ -106,7 +106,7 @@ folded. Then:
 The program waits up to 10 minutes for your answer. If you answer later
 (within a day), the program finds out through `events`.
 
-Each answer is kept with the call in **The realm**, **Logs**: **Allowed once**,
+Each answer is kept with the call in **API logs**: **Allowed once**,
 **Allowed always**, **Denied**, or **Waiting on you**, with when you
 answered. Setting **Allow always** in the file's or folder's **Info**
 also lets through the writes waiting there.

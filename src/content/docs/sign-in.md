@@ -176,7 +176,7 @@ sources and its files, and is the same for every program. See
 | To sign out | Where |
 | --- | --- |
 | The device you are using | **Sign out** on the Account page. |
-| A machine | Open the machine under **Sources** in the sidebar. Click the chevron beside its name at the top of the page, then **Sign out** (or **Sign out here** on the machine you are using). |
+| A machine | Open the machine under **Machines** in the sidebar. Click the chevron beside its name at the top of the page, then **Sign out** (or **Sign out here** on the machine you are using). |
 | Any other device | **Remove** under **Devices** on the Account page. |
 
 A device that is signed out or removed leaves your account. Its sign-ins

@@ -65,7 +65,7 @@ column. A file's **Info** panel lists them too.
 ## Find by label
 
 The sidebar's **Labels** group lists every label in use, with how many
-artifacts have it. The Overview shows the same under **Your labels**.
+artifacts have it.
 
 Click a label to open your artifacts list, filtered to that label. You
 can then:

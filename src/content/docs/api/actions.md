@@ -774,7 +774,7 @@ POST /api/actions/stop
 ### request
 
 Asks you for access to a file, folder or log, with a reason. You answer
-in Cohort, on **The realm** page.
+in Cohort, on your **Overview**.
 
 **Request**
 
@@ -797,7 +797,7 @@ once, and your answer comes later as an event.
 ### choose
 
 Asks you to pick from options, and waits for your pick (up to 10
-minutes). You answer in Cohort, on **The realm** page under **Waiting on
+minutes). You answer in Cohort, on your **Overview** under **Waiting on
 you**.
 
 **Request**

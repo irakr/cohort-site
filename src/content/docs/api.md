@@ -45,7 +45,7 @@ call it makes.
    ```
 
    By default every file is set to **Ask first**, so Cohort asks you. Open
-   **Control centre**, **The realm**, and choose **Allow**. The call then
+   the **Overview** and choose **Allow**. The call then
    returns the file:
 
    ```json
@@ -123,19 +123,21 @@ day, 8 MB per saved file, 25 MB per download.
 
 ## See what programs do
 
-Under **Control centre** in the sidebar:
+Open your **Overview**, the first page under **Control centre** in the
+sidebar. For today, 7 days or 30 days, it shows how many
+calls came in and were refused, how much data left, which keys and apps
+used it, and what was reached most. Requests waiting for you are at the
+top, and you answer them there. Each machine says what programs may read
+on it.
 
-- **The realm:** the dashboard. Overview and Logs show today, 7 days or
-  30 days.
-  - **Overview:** requests waiting for you, how many calls came in and
-    were refused, how much data left, your machines, and what was reached
-    most.
-  - **Topology:** a map of your programs, sources and agents, with lines
-    to the sources each can reach. Click anything to see who has access to
-    it and to change its settings.
-  - **Logs:** every call, with its response and code, and your answer if
-    it asked you. Search it, or filter by key or type. Click a call to see
-    its request and its response.
+The other pages under **Control centre** are:
+
+- **Topology:** a map of your programs, machines, storage and agents,
+  with lines to what each can reach. Click anything to see who has access
+  to it and to change its settings.
+- **API logs:** every call, with its response and code, and your answer if
+  it asked you. Search it, or filter by key or type. Click a call to see
+  its request and its response.
 - **Credentials:** your keys and signed-in apps.
 - **API settings:** your defaults, what each machine allows, and the
   limits.
