@@ -29,7 +29,7 @@ any command to get the hub's records as JSON.
 
 ```sh
 cohort devices                    # your machines and browsers, with their sign-ins
-cohort devices let-in <id>        # let in a device that waits for this one's yes
+cohort devices let-in <id>        # let in a device that asks, after you compare its check code
 cohort devices deny <id>          # refuse it; its sign-in ends
 cohort devices remove <id>        # its sign-ins end and it leaves your realm
 cohort devices history            # every sign-in and what followed, kept for good

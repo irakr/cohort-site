@@ -76,10 +76,10 @@ After you sign in on a new device, Cohort shows **Verify this device**.
 Choose one:
 
 - **Verify with a passkey**: one touch.
-- **Approve on another device**: open Cohort on a device that is already
-  verified. It shows a "Wants in" notice. On its Account page, under
-  **Devices**, the new device has **Let in** and **Deny**. Click **Let
-  in** only if it is the device in front of you.
+- **Approve on another device**: click it, then open Cohort on a device that
+  is already verified. It shows a "Wants in" notice. On its
+  Account page, under **Devices**, click **Let in** beside the new device.
+  Both screens show a check code. Let it in only if the codes are the same.
 - **Use another method**, then **Password and authenticator code** or
   **Recovery key**.
 
@@ -105,7 +105,11 @@ people in your collaborations. It is off by default.
 Lists all your devices: how and when each was let in, and its sign-ins.
 **This device** marks the one you are using.
 
-- A device waiting to be verified has **Let in** and **Deny**.
+- A device that signed in but is not verified says "Not verified" and has
+  **Deny**. Your other devices are told of that sign-in at once. If it was
+  not you, click **Deny** and change your password.
+- It also has **Let in** once **Approve on another device** is clicked on
+  it.
 - **Remove** takes another device out. Its sign-ins end at once, and your
   account gets a new key, so the device cannot read anything it kept.
 
