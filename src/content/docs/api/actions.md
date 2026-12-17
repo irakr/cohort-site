@@ -118,9 +118,9 @@ POST /api/actions/sources
 ```json
 {
   "sources": [
-    { "id": "c-1a2b3c4d5e", "name": "Work laptop", "kind": "localfs",
+    { "id": "m-1a2b3c4d5e6f7a8b9c0d", "name": "Work laptop", "kind": "machine",
       "here": true, "system": "macOS 15.2", "search": "home" },
-    { "id": "c-6f7a8b9c0d", "name": "Google Drive 1", "kind": "gdrive",
+    { "id": "src-6f7a8b9c0d", "name": "Google Drive 1", "kind": "google_drive",
       "here": true, "system": null, "search": "whole" }
   ]
 }
@@ -130,7 +130,8 @@ POST /api/actions/sources
   set one, a machine's is its own name and a Google Drive's is `Google
   Drive 1` and so on. `machines`, `stats`, `alarms` and machine watches use
   the same names.
-- `kind`: `localfs` (a machine), `gdrive` (Google Drive) or `upload`.
+- `id`: a machine has the same `id` here and in `machines`.
+- `kind`: `machine` or `google_drive`.
 - `here`: `true` if it is online now.
 - `search`: how far the key may search: `off`, `home` or `whole`.
 

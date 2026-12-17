@@ -344,27 +344,25 @@ Your sources are your machines that run Cohort, your cloud accounts and
 your uploads.
 
 ```sh
-cohort sources                                # each machine and cloud account, here or away
+cohort sources                                # each one, its display name, who sees it, what is shared now
+cohort sources about <source id>              # what is shared from it, who reads it, what happened (30 days)
 cohort browse "Work laptop"                   # its home folder (a Drive's My Drive)
 cohort browse "Work laptop" /                 # its top folder
 cohort browse "Work laptop" <folder id>       # a folder from an earlier listing
 cohort find plan.md                           # by name, or the end of a path: project/.env
 cohort find plan.md --source "Work laptop"
 cohort connect gdrive                         # connect Google Drive: prints its sign-in page and waits
-cohort disconnect <c-id>                      # sign-in revoked, its shares end
+cohort disconnect <source id>                 # sign-in revoked, its shares end
 ```
 
-### Connections
+A machine has the same id in `cohort sources` and in `cohort machines`.
 
-Each connection is one source: a machine's files, your uploads, or a
-cloud account.
+### What others see of a source
 
 ```sh
-cohort connections                                    # each one, its display name, who sees it, what is shared now
-cohort connections about <c-id>                       # what is shared from it, who reads it, what happened (30 days)
-cohort connections rename <c-id> "Office desktop"     # its display name; "" goes back to the default (the machine's own name)
-cohort connections show <c-id> --to sam               # sam sees its display name
-cohort connections show <c-id> --to sam --hide        # take it back
+cohort sources rename <source id> "Office desktop"    # its display name; "" goes back to the default (the machine's own name)
+cohort sources show <source id> --to sam              # sam sees its display name
+cohort sources show <source id> --to sam --hide       # take it back
 ```
 
 People you share with see who shared something, and nothing about where
@@ -376,9 +374,9 @@ collaboration's Activities tells the two of you.
 ### What your agents can do in a source
 
 ```sh
-cohort connections agents <c-id>                                  # show the settings
-cohort connections agents <c-id> --visible on --search home       # for all your agents
-cohort connections agents <c-id> --agent reviewer-1 --search follow
+cohort sources agents <source id>                                 # show the settings
+cohort sources agents <source id> --visible on --search home      # for all your agents
+cohort sources agents <source id> --agent reviewer-1 --search follow
 ```
 
 | Flag | Values | Meaning |

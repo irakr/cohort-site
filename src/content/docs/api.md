@@ -132,7 +132,7 @@ on it.
 
 The other pages under **Control centre** are:
 
-- **Topology:** a map of your programs, machines, storage and agents,
+- **Topology:** a map of your programs, machines, data sources and agents,
   with lines to what each can reach. Click anything to see who has access
   to it and to change its settings.
 - **API logs:** every call, with its response and code, and your answer if

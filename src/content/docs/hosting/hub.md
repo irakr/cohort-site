@@ -456,7 +456,7 @@ still works and is shown by its ID.
 
 ## Google Drive
 
-People connect Drive from **Add storage** (the **+** next to **Storage**)
+People connect Drive from **Add data source** (the **+** next to **Data sources**)
 or `cohort connect gdrive`. The hub keeps the sign-in encrypted and never
 gives an app a token. It needs a public address and a Google OAuth client,
 which also enables sign-in with Google.
