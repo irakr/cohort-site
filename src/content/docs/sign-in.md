@@ -165,7 +165,7 @@ app's code:
 API keys let your own programs (an AI agent, an n8n or Node-RED workflow,
 a script) call your realm's API. They are not on the Account page:
 
-1. Open **Control centre**, **Credentials**, **New API key**.
+1. Click **API** in the sidebar, then **All credentials**, **New API key**.
 2. Give it a **Name**, and choose when it **Expires**: 1 day, 30 days, 90
    days or 1 year.
 3. If you want, turn on **Read only** or **Only these sources**.

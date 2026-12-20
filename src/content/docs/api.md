@@ -13,8 +13,8 @@ call it makes.
 
 ## Quick start
 
-1. In Cohort, open **Control centre**, **Credentials**, **New API key**.
-   Give it a name, choose when it expires, and copy the key. It starts
+1. In Cohort, click **API** in the sidebar, then **All credentials**,
+   **New API key**. Give it a name, choose when it expires, and copy the key. It starts
    with `coh_` and is shown only once.
 2. Call `whoami` to check the key:
 
@@ -58,7 +58,7 @@ call it makes.
    leaves your machine.
 
 Use your hub's address in place of `hub.example.com`. You can copy it from
-**Credentials**.
+**API**, **Addresses**.
 
 ## The pages in this section
 
@@ -81,7 +81,7 @@ There are two ways for a program to sign in:
   Desktop. The app opens Cohort in your browser and you choose **Allow**.
   See [Connect over MCP](/docs/api/mcp/).
 
-Both are listed under **Control centre**, **Credentials**. **Revoke** (a
+Both are listed under **API**, **All credentials**. **Revoke** (a
 key) or **Sign out** (an app) stops it at once.
 
 From a terminal: `cohort keys new "my script"` makes a key, and
@@ -100,7 +100,7 @@ Every action is `POST /api/actions/<action>` with a JSON body.
 ## Limits
 
 These apply to all your keys and apps together. Change them under
-**Control centre**, **API settings**.
+**API**, **Limits**.
 
 | Limit | Default |
 | --- | --- |
@@ -123,24 +123,24 @@ day, 8 MB per saved file, 25 MB per download.
 
 ## See what programs do
 
-Open your **Overview**, the first page under **Control centre** in the
-sidebar. For today, 7 days or 30 days, it shows how many
-calls came in and were refused, how much data left, which keys and apps
-used it, and what was reached most. Requests waiting for you are at the
-top, and you answer them there. Each machine says what programs may read
-on it.
+Click **API** in the sidebar. Its pages are:
 
-The other pages under **Control centre** are:
-
-- **Topology:** a map of your programs, machines, data sources and agents,
-  with lines to what each can reach. Click anything to see who has access
-  to it and to change its settings.
-- **API logs:** every call, with its response and code, and your answer if
+- **Overview:** for today, 7 days or 30 days, how many calls came in and
+  were refused, how much data left, which keys and apps used it, and what
+  was reached most.
+- **Calls:** every call, with its response and code, and your answer if
   it asked you. Search it, or filter by key or type. Click a call to see
   its request and its response.
-- **Credentials:** your keys and signed-in apps.
-- **API settings:** your defaults, what each machine allows, and the
-  limits.
+- **All credentials:** your keys and signed-in apps.
+- **Rules:** your defaults and what each machine allows.
+- **Limits:** the limits, asks and notifications.
+- **Addresses:** the addresses programs call, over HTTP and MCP.
+
+Requests waiting for you are on the **Dashboard**'s **Overview**, and you
+answer them there. **Topology**, also under **Dashboard**, is a map of
+your programs, machines, data sources and agents, with lines to what each
+can reach. Click anything to see who has access to it and to change its
+settings.
 
 Calls are kept for 30 days. What is inside your files is never kept with
 them: a call that read a file shows its size, such as `[1 KB, not kept]`.

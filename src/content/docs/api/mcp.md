@@ -13,7 +13,7 @@ The address is your hub's address followed by `/mcp`, for example:
 https://hub.example.com/mcp
 ```
 
-You can copy it from **Control centre**, **Credentials**, under **MCP**.
+You can copy it from **API**, **Addresses**, under **MCP**.
 
 ## Claude Desktop and claude.ai
 
@@ -24,7 +24,8 @@ You can copy it from **Control centre**, **Credentials**, under **MCP**.
    **Allow**.
 
 Claude now lists Cohort's tools. The connection appears under
-**Credentials**, **Signed-in apps**, where **Sign out** ends it.
+**API**, **All credentials**, **Signed-in apps**, where **Sign out** ends
+it.
 
 ## Claude Code
 

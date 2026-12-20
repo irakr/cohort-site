@@ -16,9 +16,9 @@ curl -X POST https://hub.example.com/api/actions/read \
 ```
 
 Replace `hub.example.com` with your hub's address, and `coh_your_key`
-with your key. You find both in Cohort under **Control centre**,
-**Credentials**. The examples below show only the action, the body and
-the response.
+with your key. You find the address in Cohort under **API**,
+**Addresses**, and your keys under **API**, **All credentials**. The
+examples below show only the action, the body and the response.
 
 Over MCP, each action is a tool with the same name and the same fields.
 See [Connect over MCP](/docs/api/mcp/).
@@ -47,6 +47,21 @@ Then call `GET /api/actions/waits/aq-5c0e8a14f3b2` with the same key. It
 waits another 25 seconds, and returns either `202` again or the final
 answer.
 
+### Say which workflow is calling
+
+A workflow can say who it is with three headers. Cohort lists it under
+**AI**, **Workflows**, and its calls can be read on their own. The values
+are URL-encoded, so any name works. They change nothing about what the
+key may do.
+
+| Header | Value | Example |
+| --- | --- | --- |
+| `Cohort-Tool` | The tool that runs it | `n8n`, `Node-RED`, `script` |
+| `Cohort-Workflow-Id` | Its id in that tool | `wf-12` |
+| `Cohort-Workflow` | Its name | `Invoice%20inbox` |
+
+The n8n and Node-RED nodes send them for you.
+
 ### Errors
 
 A failed call returns an HTTP error status and a body like this:
@@ -67,6 +82,7 @@ A failed call returns an HTTP error status and a body like this:
 | `invalid` | 400 | A field is missing or wrong. |
 | `not_found` | 404 | It does not exist, or is not yours. |
 | `unauthorized` | 401 | The key is missing, revoked or expired. |
+| `paused` | 423 | The key is paused in Cohort. Resume it there. |
 
 ## Find things
 

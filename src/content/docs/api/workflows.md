@@ -10,8 +10,10 @@ with an API key. What the key can reach is set in Cohort (see
 
 ## Before you start
 
-1. In Cohort: **Control centre**, **Credentials**, **New API key**. Copy
-   the key (it starts with `coh_`).
+1. In Cohort: **AI**, **Workflows**, **Connect a workflow**. Enter the
+   workflow's name, choose n8n or Node-RED, then **Make key**. Copy the
+   key (it starts with `coh_`). A key for each workflow lets you pause
+   one workflow without stopping the others.
 2. Open what the workflow needs: for example, set a folder to **Open** and
    set **Write** to **Ask each time** or **Allow always** for the folder it
    saves into.
@@ -147,8 +149,20 @@ lasts (1 to 1440). The node renews it before it ends.
 ## Errors
 
 Both tools show Cohort's error message and its code, such as `closed`,
-`not_allowed`, `denied` or `unauthorized` (check the key). All codes are
+`not_allowed`, `denied`, `unauthorized` (check the key) or `paused`
+(resume the key in Cohort). All codes are
 listed on [Actions](/docs/api/actions/#errors).
+
+## See and pause your workflows
+
+The nodes tell Cohort which workflow is calling. In Cohort, **AI**,
+**Workflows** lists every workflow seen with your keys: its tool, its
+key, when it last called and its calls in the last 24 hours. Click a
+workflow to see its calls.
+
+**Pause** stops every call with that workflow's key until you click
+**Resume**. Calls fail with the code `paused`. If several workflows use
+the same key, all of them stop.
 
 ## Without these nodes
 
@@ -158,6 +172,8 @@ Any tool that can send HTTP requests works the same way:
 curl -X POST https://hub.example.com/api/actions/events \
   -H "Authorization: Bearer coh_your_key" \
   -H "Content-Type: application/json" \
+  -H "Cohort-Tool: script" \
+  -H "Cohort-Workflow: Nightly%20check" \
   -d '{"after": 412}'
 ```
 
