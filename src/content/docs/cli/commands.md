@@ -60,6 +60,11 @@ cohort keys                                   # your API keys and signed-in apps
 cohort keys new "my script"                   # shown once
 cohort keys new "backup" --read-only --source c-1a2b3c4d5e --days 90
 cohort keys revoke <id>                       # a key is refused, or an app signed out
+cohort keys woken-by <id>                     # the events it is registered to
+cohort keys woken-by <id> --offered           # every event of yours, and whether it is
+cohort keys woken-by <id> --add <event id>    # register it to one
+cohort keys woken-by <id> --add <event id> --file <artifact>   # one file's or folder's changes alone
+cohort keys woken-by <id> --remove <event id> # end that registration
 ```
 
 | Flag | Meaning | Default |
@@ -383,6 +388,7 @@ cohort sources agents <source id> --agent reviewer-1 --search follow
 | --- | --- | --- |
 | `--visible` | `on`, `off`, `follow` | Whether your agents know the source is there. |
 | `--search` | `off`, `home`, `whole`, `follow` | How far they look (try a path, list folders, search): nowhere, in the home folder only, or the whole machine. |
+| `--events` | `on`, `off`, `follow` | Whether they may register themselves to the source's default events. |
 | `--agent` | an agent's name or id | Set it for one agent, on top of the setting for all. |
 
 `follow` sets an agent back to the source's setting.
@@ -510,7 +516,7 @@ Ctrl-C.
 
 **about** shows what the hub holds of it (lines, from when to when, lines
 per second), whether its machine is sending now, how far back it goes,
-who reads and watches it now, and who read it before (with lines, mask and
+who reads it now, and who read it before (with lines, mask and
 query). The holder sees everyone. Others see only themselves and their
 own agents.
 
@@ -577,29 +583,6 @@ cohort keep <artifact> off
 - `keep on` keeps its history on its machine, so a query can reach its
   past. `keep off` deletes what was kept, and asks first.
 
-### Watches
-
-A watch keeps an eye on a live log or traffic and tells you when matching
-lines come.
-
-```sh
-cohort watch <artifact> --level error
-cohort watch <artifact> --match "timed out" --exclude healthcheck --minutes 240
-cohort watch <artifact> --filter "tcp.port == 443" --for-agent reviewer-1 --why "check slow calls"
-cohort watches                        # yours
-cohort watches --agent reviewer-1     # one agent's
-cohort unwatch <w-...>
-```
-
-- It takes the same line filters as `cohort query`: `--level` (repeat
-  it), `--match`, `--match-case`, `--exclude`, `--filter`, `--view`.
-- `--for-agent` wakes one of your agents instead of telling you.
-  `--why` is required with it.
-- It lasts an hour, or `--minutes` (1 to 1440). It ends early when no
-  share of the log reaches the person it tells.
-- `watches` shows what each watches for, when it ends and how often it
-  fired.
-
 ## Events
 
 An event listens on one of your machines for a condition, such as high
@@ -607,8 +590,8 @@ CPU or a log line. The condition comes from Cohort's catalog, by module
 (CPU, Memory, Disk, Network, Apps, Security, OS, Drivers), or is one of
 your own made in the app. Its records (time, level, raised, back to normal
 or said, what it is about, the value, the line, a message) read like a
-log's lines, so `cohort follow`, `cohort query` and `cohort watch` work on
-it. See [Events](/docs/events/).
+log's lines, so `cohort follow` and `cohort query` work on it. See
+[Events](/docs/events/).
 
 ```sh
 cohort conditions                       # Cohort's for this system, and yours
@@ -966,6 +949,10 @@ cohort agents give reviewer-1 <artifact> -f 1d
 cohort agents give reviewer-1 -c "Payment timeouts"   # a whole collaboration
 cohort agents access reviewer-1               # what it has access to, now and ended
 cohort agents revoke reviewer-1 <ag-id>       # end one access
+cohort agents woken-by reviewer-1             # the events it is registered to
+cohort agents woken-by reviewer-1 --offered   # every event of yours, and whether it is
+cohort agents woken-by reviewer-1 --add <event id>
+cohort agents woken-by reviewer-1 --remove <event id>
 ```
 
 - Access lasts a day unless `-f` says otherwise.
@@ -1026,8 +1013,8 @@ artifacts ahead of time, so their first use does not wait. `--undo` takes
 one back.
 
 **Held writes.** In a shared collaboration, the hub checks what an agent
-writes for others first: a comment, command, reply, message, edit, or a
-watch's reason. It never checks what a person writes. If the text names
+writes for others first: a comment, command, reply, message or edit. It
+never checks what a person writes. If the text names
 one of your machines, a connected account, your address, a path, an IP
 address or a secret, it is held for you:
 
@@ -1066,8 +1053,9 @@ Its tools:
 | `collaborations`, `artifacts` | Everything you have that it can see, and what it can read |
 | `sources`, `browse`, `find` | Your sources, as far as you let it look |
 | `describe`, `query` | Ask a shared file, folder, log or traffic a question, under its mask |
-| `watch`, `unwatch` | Keep an eye on a live log or traffic |
-| `wakes` | What woke it while it was not working: a watch that matched, an answer it stopped waiting for |
+| `events`, `subscribe`, `unsubscribe` | List the events it may register to, register to one, end that |
+| `propose_event` | Propose an event to you: what it would listen for, on which machine, and why |
+| `wakes` | What woke it while it was not working: an event it is registered to, an answer it stopped waiting for |
 | `ask` | Ask you (or, through you, someone else) for something it cannot read yet |
 | `choose` | Ask you to choose |
 | `comments`, `thread`, `comment`, `reply`, `ping`, `say`, `messages`, `edit`, `delete` | The conversation |

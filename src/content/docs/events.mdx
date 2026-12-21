@@ -1,28 +1,72 @@
 ---
 title: Events and alarms
-description: Let a machine watch its own CPU, memory, disks, network, programs and logs, and raise an alarm that stays until you turn it off.
+description: Everything that happens on your machines and data sources is an event - CPU busy, a file changed, a machine away - told to you, your agents and your programs.
 ---
 
 import EventsShot from '../../components/shots/EventsShot.astro';
 
-An event watches one machine for one condition. For example:
+Everything that happens on one of your machines or data sources is an
+event. An event listens for one condition there. For example:
 
 - the CPU above 90% for 5 minutes,
 - a volume more than 90% full,
-- a program that stops,
+- a file that changes,
+- the machine going away and coming back,
 - a log line that matches some words.
 
-When the condition is true, the event raises an alarm. The alarm stays
-until you turn it off, so you still see at breakfast what happened at
-night.
+Each event has a level:
+
+- **Info**: something happened, nothing is wrong (a file changed, a USB
+  device was connected). It asks nothing of you.
+- **Warning** and **Critical**: an alarm. When the condition is true, the
+  event raises an alarm that stays until you turn it off, so you still
+  see at breakfast what happened at night.
+
+Who is told: you (see [Notifications](#notifications)), and the agents
+and programs registered to the event (see [Who an event
+tells](#who-an-event-tells)).
 
 - The machine checks its own readings every 10 seconds, or as new log
-  lines come in.
-- Nothing watches a machine unless you made an event on it.
+  lines come in. Some events are judged by the hub: away and back, a file
+  changed, an unexpected restart, a cloud account's sign-in.
 - Each machine has an **Events** page. Open it from the menu beside the
   machine's name, or under the machine in the sidebar.
+- Nothing listens on a machine that you cannot see on its **Events**
+  page.
 
 <EventsShot />
+
+## Default events
+
+Every machine has default events from its first start, listed under
+**System** on its **Events** page:
+
+| Event | Level |
+| --- | --- |
+| Away and back | Info |
+| File changes | Info |
+| CPU busy | Warning |
+| Memory running low | Warning |
+| Volume low on space | Warning |
+| Unexpected restart | Warning |
+
+**File changes** tells about the files and folders Cohort tracks on that
+machine (the ones you opened, shared or made artifacts). Several changes
+of one file in a day are one line, with **Times**.
+
+Under the **System** rows, more defaults are listed, off until you click
+**Turn on**: **Failed sign-ins**, **Critical system events**, **Software
+updates available**, **OS upgrade available**, **Device connected**, and
+on macOS and Windows **Firewall turned off** and **Disk encryption off**.
+A mark says what one needs, such as an administrator.
+
+A default event is changed and paused like any other, but never removed
+and never renamed: turn it off with **Active** instead. Default events
+are not listed among your artifacts.
+
+A cloud account (Google Drive) has its own two: **File changes** and
+**Sign-in expired**. They are on its page, under **Events**, each with
+**Active** and **Notify me**.
 
 ## Make an event
 
@@ -58,10 +102,11 @@ Conditions are grouped in modules:
 | Memory | Memory running low, Little memory available, Swapping heavily |
 | Disk | Volume filling up, Volume low on space, Volume full soon, Disk overloaded |
 | Network | Traffic high or low, Interface down, Errors rising |
-| Apps | A process uses too much CPU, A process uses too much memory, A program stops, A program keeps restarting, A log says something |
+| Apps | A process uses too much CPU, A process uses too much memory, A program stops, A program keeps restarting, A log says something, Errors in a log |
 | Security | Failed sign-ins, Firewall turned off, Disk encryption off |
-| OS | Unexpected restart, Critical system events |
-| Drivers | Kernel or driver errors |
+| OS | Unexpected restart, Away and back, Software updates available, OS upgrade available, Critical system events |
+| Drivers | Kernel or driver errors, Device connected |
+| Files | File changes |
 
 Some defaults:
 
@@ -101,8 +146,7 @@ Fill in:
   time, or a change.
 - Each setting has a default. **Asked** says whether the setting is asked
   when someone makes an event from this condition.
-- **Condition:** its **Name**, **Level** (**Warning** or **Critical**)
-  and **Description**.
+- **Condition:** its **Name**, **Level** and **Description**.
 - **Test** reads the machine once. It shows the current value and whether
   the condition is true now. It keeps nothing.
 
@@ -136,9 +180,50 @@ An alarm is one time a condition was true. It has one of three states:
 
 ### Notifications
 
-The first time a warning or critical alarm is raised, you get a
-notification. You get at most one a minute from each event. Click the
-notification to open the event.
+Every event notifies you when it raises an alarm, when it is back to
+normal, and each time something happens (a device connected, a file
+changed). Turn **Notify me** off in an event's **Settings** to stop
+it. You get at most one notification a minute from each event. Click
+one to open the event. A critical event's notification stays until you
+close it.
+
+An info event never marks the machine and never counts as an alarm.
+
+### Do not disturb
+
+Click the moon at the foot of the sidebar, or open **Settings**,
+**Notifications**:
+
+1. Under **Silence**, choose **Info events**, **Info and warning
+   events**, or **All notifications** (critical events and everything
+   else too).
+2. Under **For**, choose **For 1 hour**, **Until tomorrow morning** or
+   **Until I turn it off**.
+3. Turn **Do not disturb** on.
+
+It applies to all your devices at once. What it holds back is still
+kept: the Dashboard shows it. When it ends, one notification says how
+many came while it was on.
+
+### History
+
+Everything that happened to your events is kept for 30 days:
+
+- **Dashboard**, **Activity**, **Events**: every event of every machine
+  and account, newest first.
+- A machine's **Overview**, under **Notifications**: its own, by day.
+- **Dashboard**, **Going on now**: what still stands, info events under
+  their own chip, **Info**. Click the cross on a row to clear it, or
+  **Clear all**. One back to normal is turned off; one still raised comes
+  back if it changes.
+
+Clicking an event anywhere opens what it is about: a machine going away
+opens the machine, a changed file opens the file, updates open the
+machine's **Software**, CPU and memory its **Stats**, a log's events the
+log. Click the event's name to open the event itself.
+
+Things that happen often (a file changed, a device connected) are one
+line a day with how many times.
 
 A machine with an alarm that is not turned off has a mark in the
 sidebar:
@@ -157,14 +242,15 @@ raises an alarm.
 
 ## The Events page
 
-The page lists all your events on that machine. Chips filter the list:
+The page lists all your events on that machine: the default ones under
+**System**, the ones you made under **Yours**. Chips filter the list:
 **All**, **Raised**, **Back to normal**, **Active**, **Paused**, and one
 chip per module.
 
 Each row shows:
 
 - the condition and its module,
-- what it watches for,
+- what it listens for,
 - its **Active** switch,
 - the current alarm, with **Turn off**,
 - the last 24 hours, one cell per hour.
@@ -178,8 +264,8 @@ every alarm (**State**, **Started**, **Back to normal**, **Turned off**,
 ### Pause an event
 
 Turn **Active** off to pause an event. Cohort asks you first, because
-nothing is watched while it is paused. Turn **Active** on again to start
-watching.
+nothing is heard while it is paused. Turn **Active** on again to start
+listening.
 
 ### Change an event
 
@@ -195,6 +281,36 @@ If Cohort's catalog has a newer version of the condition, the
 **Condition** line shows **Use version N**. Your values carry over where
 the new version still has them.
 
+## Who an event tells
+
+Besides you, an event tells the agents and programs registered to it:
+
+- A program (a key or an app of the [realm's API](/docs/api/)) registers
+  itself with `subscribe`. It can register to a machine's **File
+  changes** and **Away and back**, to the machine's other default events
+  where its **Stats and events** is on, and to an event you made where
+  its settings let it read that event.
+- An agent registers itself to a source's default events where that
+  source's **Agent permissions** has **Events** on, and to an event you
+  gave it access to.
+- You register any of your agents or programs to any of your events
+  yourself: on the agent's **Access** tab or the key's page, under
+  **Woken by**, choose from **Add an event**.
+
+An event's page lists who it tells under **Tells**, and an agent's or a
+key's page what wakes it under **Woken by**. **Remove** ends a
+registration on either. A program is told each change of state every
+time, and a moment at most once a minute; the ones between are counted
+in the next.
+
+An agent can also propose an event: what it would listen for, on which
+machine, and why. The proposal waits for you on the **Dashboard**:
+**Approve** makes the event on that machine and registers the agent to
+it, **Decline** tells it no.
+
+To be told about a log, see [Be told about a
+log](/docs/logs/#be-told-about-a-log).
+
 ## Share an event
 
 Share an event like any artifact: use the share button on its row, or
@@ -207,8 +323,8 @@ the bar at the bottom. Choose a collaboration, then who and how long. See
 
 ## Agents and the command line
 
-Your agents can read an event you give them access to. See
-[Agents](/docs/agents/).
+Your agents can read an event you give them access to, and are woken by
+the events they are registered to. See [Agents](/docs/agents/).
 
 From a terminal:
 
@@ -216,9 +332,11 @@ From a terminal:
 | --- | --- |
 | `cohort conditions` | Lists the conditions and their settings |
 | `cohort new events --condition <id> --set name=value` | Makes an event |
-| `cohort events <event>` | Shows what it watches for and its alarms |
+| `cohort events <event>` | Shows what it listens for and its alarms |
 | `cohort active <event> on` or `off` | Resumes or pauses it |
 | `cohort turn-off <event> [n]` | Turns off alarm number `n`, or every alarm that is back to normal |
+| `cohort agents woken-by <agent>` | Lists the events an agent is registered to |
+| `cohort keys woken-by <id>` | Lists the events a key or app is registered to |
 
 Example: an event for the CPU above 95% for 10 minutes:
 

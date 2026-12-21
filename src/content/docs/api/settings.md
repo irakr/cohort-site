@@ -103,7 +103,7 @@ folded. Then:
 - **Deny:** nothing is written, and the program is told no.
 
 The program waits up to 10 minutes for your answer. If you answer later
-(within a day), the program finds out through `events`.
+(within a day), the program finds out through `receive`.
 
 Each answer is kept with the call in **Calls**: **Allowed once**,
 **Allowed always**, **Denied**, or **Waiting on you**, with when you
@@ -114,8 +114,10 @@ also lets through the writes waiting there.
 
 On **API**, **Rules**, **Machines**, each machine has:
 
-- **Stats and alarms:** programs can read its CPU, memory, disk, network
-  and alarms. Off by default.
+- **Stats and events:** programs can read its CPU, memory, disk, network
+  and alarms, and register to its default events (CPU busy, Memory
+  running low and the rest). Its File changes and Away and back are open
+  to programs either way. Off by default.
 - **May start: Logs, Traffic, Events:** programs can start a log, a
   traffic capture or an event on it, using Cohort's own templates only.
   Off by default. Turning it on asks you to confirm it is you.

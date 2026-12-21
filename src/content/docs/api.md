@@ -110,7 +110,7 @@ These apply to all your keys and apps together. Change them under
 | Requests waiting for you at once | 5 |
 | Notifications | Off (10 an hour when on) |
 
-Fixed limits: 10 watches per key, 5 things started at once, 100 writes a
+Fixed limits: 50 event registrations per key, 5 things started at once, 100 writes a
 day, 8 MB per saved file, 25 MB per download.
 
 ## What a program can never do

@@ -3,7 +3,7 @@ title: Queries
 description: Ask a file or a log a question - errors in the last hour, a count, the most common lines - and get only the answer back.
 ---
 
-A query is a JSON object you send with `ask`, `follow` or `watch`. It
+A query is a JSON object you send with `ask` or `follow`. It
 says which lines to look at, which to keep, and what to send back. The
 machine that holds the file runs it after the mask, so only the answer
 leaves the machine.
@@ -190,16 +190,11 @@ a match (120 seconds at most).
 | `next` | Where to continue. |
 | `notes` | Anything worth knowing, like a limit that was lowered. |
 
-## Watching a log
+## Being told about a log
 
-A `watch` on a live log uses the `where` part only. Every new line is
-checked, and a match becomes an event you read with `events`. A watch
-tells you at most once a minute and 30 times an hour.
-
-**Request**
-
-```http
-POST /api/actions/watch
-
-{"file": "~/logs/app.log", "query": {"where": {"level": ["error"], "match": "payment"}}, "minutes": 240}
-```
+To be told when a live log says something, make an event on it in Cohort:
+on the log's page, filter it with **Find**, then click **New event**. The
+event keeps the `where` part of the question, and every new line is
+checked against it on the machine that holds the log. A program
+registers to that event with `subscribe` and reads what it says with
+`receive` ([Actions](/docs/api/actions/#get-told-when-something-happens)).

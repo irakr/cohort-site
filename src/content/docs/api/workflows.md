@@ -84,12 +84,17 @@ answer. With it off, the node fails at once.
 
 ### The Cohort Trigger
 
-Starts the workflow for each event: a watched file changed, a machine went
-offline, you answered a request. Each item has `id`, `at`, `text` and
-`woken_by`. When you activate the workflow, it starts from that moment.
+Starts the workflow for each thing Cohort tells the key: an event it is
+registered to happened (a file changed, a machine went offline, CPU
+busy), or you answered a request. Each item has `id`, `at`, `text`,
+`woken_by`, and for an event `event`. When you activate the workflow, it
+starts from that moment.
 
-**Watch** (optional) keeps a watch on a file, folder or machine for you,
-and renews it every day.
+**Listen To** registers the key while the workflow is active: **Nothing
+More** (only what the key is registered to in Cohort), **Event** (by its
+name or ID; under **Options**, **Machine** where several machines have
+one of that name), **File or Folder** (its changes alone) or **Machine**
+(that machine away and back).
 
 ## Node-RED
 
@@ -112,17 +117,19 @@ and **API key**. Deploy, then click **Check** to test it.
 
 ### Example: know when a machine goes offline
 
-1. **cohort in**, with **Watch** set to the machine `build-box`.
+1. **cohort in**, with **Listen to** set to **Machine** and **What** to
+   `build-box`.
 2. **debug** (or a node that sends you a message).
 
 When the machine goes offline, **cohort in** sends:
 
 ```json
-{"topic": "watch", "payload": "away build-box",
- "cohort": {"id": 413, "at": "2026-12-15T09:50:02.000Z", "woken_by": "watch"}}
+{"topic": "event", "payload": "Away and back on build-box: Away",
+ "cohort": {"id": 413, "at": "2026-12-15T09:50:02.000Z", "woken_by": "event",
+   "event": {"name": "Away and back", "source": "build-box", "state": "raised", "level": "info"}}}
 ```
 
-When it comes back, the payload is `back build-box`.
+When it comes back, the payload is `Away and back on build-box: Back`.
 
 ### The cohort node
 
@@ -139,12 +146,14 @@ A `msg` value replaces the value set in the node.
 
 ### The cohort in node
 
-Sends one message for each event. Events that happen while Node-RED is
-stopped are not sent.
+Sends one message for each thing Cohort tells the key. What happens while
+Node-RED is stopped is not sent.
 
-**Watch** (optional) starts a watch when you deploy: a file or folder, a
-machine, or a live log with a query. **Minutes** sets how long each watch
-lasts (1 to 1440). The node renews it before it ends.
+**Listen to** (optional) registers the key when you deploy, and ends that
+when the node stops: **Event** (**What** is its name or ID, **On
+machine** where several machines have one of that name), **File or
+folder** (its changes alone), **Machine** (away and back), or **Nothing
+more** (only what the key is registered to in Cohort).
 
 ## Errors
 
@@ -169,7 +178,7 @@ the same key, all of them stop.
 Any tool that can send HTTP requests works the same way:
 
 ```sh
-curl -X POST https://hub.example.com/api/actions/events \
+curl -X POST https://hub.example.com/api/actions/receive \
   -H "Authorization: Bearer coh_your_key" \
   -H "Content-Type: application/json" \
   -H "Cohort-Tool: script" \
@@ -177,4 +186,5 @@ curl -X POST https://hub.example.com/api/actions/events \
   -d '{"after": 412}'
 ```
 
-Call `events` in a loop, passing the last `after`, to get every event.
+Register once with `subscribe`, then call `receive` in a loop, passing the
+last `after`, to get every event.

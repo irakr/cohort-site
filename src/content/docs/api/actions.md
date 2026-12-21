@@ -144,7 +144,7 @@ POST /api/actions/sources
 
 - `name`: the source's display name, the one you set in Cohort. Until you
   set one, a machine's is its own name and a Google Drive's is `Google
-  Drive 1` and so on. `machines`, `stats`, `alarms` and machine watches use
+  Drive 1` and so on. `machines`, `stats`, `alarms` and events use
   the same names.
 - `id`: a machine has the same `id` here and in `machines`.
 - `kind`: `machine` or `google_drive`.
@@ -430,89 +430,105 @@ You can also add a `query` to filter the lines.
 
 ## Get told when something happens
 
-### watch
+Things that happen on your machines and data sources are events: a
+machine going away and coming back, a file changing, CPU busy, an error in
+a log, and the ones you make. A program registers to the events it wants
+and reads what happened with `receive`. You see what each key is
+registered to on its page in Cohort (**Woken by**), and can add or remove
+any there.
 
-Starts a watch. When it sees something, Cohort keeps an event for your key,
-which you read with `events`.
+### events
 
-Watch a file or a folder for changes:
+Lists the events your key may register to.
 
 **Request**
 
 ```http
-POST /api/actions/watch
+POST /api/actions/events
 
-{"artifact": "a-0b8d4e6f1a2c3b57", "minutes": 240}
+{}
 ```
 
 **Response**
 
 ```json
 {
-  "watch": "aw-3e4f5a6b7c",
-  "kind": "artifact",
-  "target": "a-0b8d4e6f1a2c3b57",
-  "label": "plan.md",
-  "ends_at": "2026-12-15T13:41:00.000Z"
+  "events": [
+    { "id": "a-5d6e7f8091a2b3c4", "name": "Away and back", "about": "The machine no longer reaches Cohort, and reaches it again",
+      "source_id": "m-4b5c6d7e8f9a0b1c2d3e", "source": "build-box", "condition": "away-back",
+      "module": "os", "level": "info", "lasts": true, "system": true, "paused": false, "registered": false },
+    { "id": "a-6e7f8091a2b3c4d5", "name": "CPU busy", "about": "CPU above 90% for 5 minutes",
+      "source_id": "m-4b5c6d7e8f9a0b1c2d3e", "source": "build-box", "condition": "cpu-busy",
+      "module": "cpu", "level": "warning", "lasts": true, "system": true, "paused": false, "registered": true }
+  ]
 }
 ```
 
-Watch a machine (goes offline, comes back, raises an alarm):
+- `system`: one of the machine's default events. Every machine's **File
+  changes** and **Away and back** are open to every key that reaches the
+  machine. Its other default events are open only where its **Stats and
+  events** is on ([settings](/docs/api/settings/)). An event you made is
+  open only where the key may read it.
+- `level`: `info`, `warning` or `critical`.
+- `lasts`: it is raised, then back to normal. If false, each time it
+  happens is a moment.
+- `registered`: your key is registered to it.
+
+### subscribe
+
+Registers your key to an event. Name it by `event` (its id or its name;
+add `machine` where several machines have one of that name), or:
+
+- `artifact` alone: that file's or folder's changes only (its source's
+  **File changes**).
+- `machine` alone: that machine going away and coming back.
 
 **Request**
 
 ```http
-POST /api/actions/watch
+POST /api/actions/subscribe
 
-{"machine": "build-box"}
-```
-
-Watch a live log for matching lines:
-
-**Request**
-
-```http
-POST /api/actions/watch
-
-{"file": "nginx access", "query": {"where": {"level": ["error"]}}, "why": "tell me about errors"}
+{"event": "CPU busy", "machine": "build-box"}
 ```
 
 **Response**
 
 ```json
-{"watch": "w-8a9b0c1d2e", "ends_at": "2026-12-15T10:41:00.000Z"}
+{"event": "a-6e7f8091a2b3c4d5", "name": "CPU busy", "subject": null}
 ```
 
-A watch lasts `minutes` (1 to 1440, default 60). A key can have 10
-watches at once. You can only watch a file you are allowed to read.
+A key can be registered to 50 events at once. A registration stands until
+you or the program ends it. One the program has not read for 30 days is
+ended by itself.
 
-### unwatch
+### unsubscribe
 
-Stops a watch.
+Ends a registration, named as in `subscribe`.
 
 **Request**
 
 ```http
-POST /api/actions/unwatch
+POST /api/actions/unsubscribe
 
-{"watch": "aw-3e4f5a6b7c"}
+{"artifact": "a-7c21e0f4b9d35a61"}
 ```
 
 **Response**
 
 ```json
-{"ended": "aw-3e4f5a6b7c"}
+{"ended": "a-8091a2b3c4d5e6f7", "subject": "a-7c21e0f4b9d35a61"}
 ```
 
-### events
+### receive
 
-Returns the events kept for your key. If there are none yet, it waits up
-to 20 seconds for one, then answers with none.
+Returns what was told to your key after `after`. If nothing is there yet,
+it waits up to 20 seconds (`wait`, 0 to 20) for something, then answers
+with nothing.
 
 **Request**
 
 ```http
-POST /api/actions/events
+POST /api/actions/receive
 
 {"after": 0}
 ```
@@ -522,19 +538,33 @@ POST /api/actions/events
 ```json
 {
   "events": [
-    { "id": 412, "woken_by": "watch", "at": "2026-12-15T09:42:10.000Z",
-      "text": "changed notes (a-7c21e0f4b9d35a61): plan.md" },
-    { "id": 413, "woken_by": "watch", "at": "2026-12-15T09:50:02.000Z",
-      "text": "away build-box" }
+    { "id": 412, "woken_by": "event", "at": "2026-12-15T09:42:10.000Z",
+      "text": "File changes on build-box: notes changed: plan.md",
+      "event": { "event": "a-8091a2b3c4d5e6f7", "name": "File changes", "source": "build-box",
+        "subject": "a-7c21e0f4b9d35a61", "about": "notes", "state": "said", "level": "info",
+        "message": "notes changed: plan.md", "files": ["plan.md"], "at": "2026-12-15T09:42:09.000Z" } },
+    { "id": 413, "woken_by": "event", "at": "2026-12-15T09:50:02.000Z",
+      "text": "Away and back on build-box: Away",
+      "event": { "event": "a-5d6e7f8091a2b3c4", "name": "Away and back", "source": "build-box",
+        "about": "machine", "state": "raised", "level": "info", "message": "Away",
+        "files": [], "at": "2026-12-15T09:50:01.000Z" } }
   ],
   "after": 413
 }
 ```
 
 Pass the returned `after` in your next call, and you never miss or repeat
-an event. `woken_by` is `watch`, `ask` (your answer to a `request`),
-`question` (your answer to `choose`) or `write` (what became of a write
-that stopped waiting). Events are kept for a week.
+anything. `woken_by` is `event` (an event you are registered to),
+`ask` (your answer to a `request`), `question` (your answer to
+`choose`), `write` (what became of a write that stopped waiting) or
+`proposal`. Only `event` carries `event`: its `state` is `raised`,
+`normal` (back to normal) or `said` (a moment), and `value`, `threshold`
+and `message` where it has them. A log's line in `message` is under the
+mask your key reads that log by.
+
+Each state of an event is told every time. A moment is told at most once
+a minute; the ones between are counted in the next ("and 3 more since").
+What was told is kept for a week.
 
 ## Write
 
@@ -545,7 +575,7 @@ itself. Up to 100 writes a day.
 
 With **Ask each time**, the call waits for your answer (up to 10 minutes).
 If you have not answered by then, the call ends with `not_answered`, and
-the program is told what happened later through `events` (`woken_by` is
+the program is told what happened later through `receive` (`woken_by` is
 `write`). If you deny it, the call ends with `denied`.
 
 Both answers say `how` the file was written: `create`, `replace` or
@@ -635,7 +665,8 @@ POST /api/actions/machines
 }
 ```
 
-`stats` tells you whether you can read its stats and alarms.
+`stats` tells you whether you can read its stats and alarms, and register
+to its default events.
 
 ### stats
 

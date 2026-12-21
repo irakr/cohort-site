@@ -58,8 +58,8 @@ the tools you allowed in its **Configuration**.
 ## Getting woken up
 
 Your client starts its own turns, so Cohort cannot wake it. Instead,
-Cohort keeps what would have woken the agent (a watch that matched, your
-answer to a question):
+Cohort keeps what would have woken the agent (an event it is registered
+to, your answer to a question):
 
 - the `wakes` tool returns them, oldest first;
 - the resource `cohort://wakes` shows them too. A client that subscribes

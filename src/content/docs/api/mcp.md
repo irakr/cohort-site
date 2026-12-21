@@ -5,7 +5,7 @@ description: Use your realm from Claude Desktop, Claude Code, Cursor or any MCP 
 
 The realm's API is also an MCP server. AI apps that support MCP can use
 every [action](/docs/api/actions/) as a tool: `read`, `find`, `ask`,
-`save`, `watch` and the rest, with the same fields.
+`save`, `subscribe` and the rest, with the same fields.
 
 The address is your hub's address followed by `/mcp`, for example:
 
@@ -95,10 +95,12 @@ ends the connection, and Cohort tells you.
 
 ## Getting told about events
 
-MCP clients cannot be woken up by a server. So when a watch sees
-something, Cohort keeps an event for the client:
+The `events` tool lists the events the client may register to, and
+`subscribe` and `unsubscribe` register it and end that. MCP clients
+cannot be woken up by a server. So when an event it is registered to
+happens, Cohort keeps it for the client:
 
-- the `events` tool returns them (pass the last `after` to get only new
+- the `receive` tool returns them (pass the last `after` to get only new
   ones);
 - the resource `cohort://wakes` shows them too. A client that subscribes
   to it gets `notifications/resources/updated` when a new one arrives.

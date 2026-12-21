@@ -216,7 +216,7 @@ From there you can choose:
 
 - **Show around it**: one minute before and after.
 - **Only this kind** or **Hide this kind**.
-- **Watch for this kind**.
+- **New event for this kind** (on a live log of your own).
 - **Copy line**.
 - **Quote in comments**.
 - Ask an agent about the line.
@@ -233,21 +233,27 @@ From there you can choose:
 - **Save**: saves the lines as shown to a `.log` file, or raw bytes to a
   `.bin` file.
 
-## Watch a log
+## Be told about a log
 
-A watch tells you when a line matches, so you do not need to keep the
-reader open.
+A log is data. What tells you about it is an [event](/docs/events/) on
+its machine that listens to it, so you do not need to keep the reader
+open. Both are on a live log of your own:
 
-1. Click **Watch** on the bar, or **Watch for this kind** on a line.
-2. Under **Watch for**, choose a level, a source, a kind or words.
-3. Under **Tell**, choose **Me** (you get a notification) or one of your
-   agents (it wakes the agent; write **Why**).
-4. Choose **For**: 1 hour, 6 hours or 1 day.
-5. Click **Watch**.
+- **Tell me about errors**, a switch on the log's bar: makes the event
+  **Errors in a log** (5 errors within 5 minutes; change that on the
+  event's page) with **Notify me** on. Turned off, the event is paused,
+  never removed. The number beside the switch is how many of its alarms
+  stand; click it to open the event.
+- **New event**, at the end of the **Find** bar, or **New event for this
+  kind** on a line: makes an event that listens for exactly what Find
+  keeps.
+  1. Under **Listens for**, change the filters if you want.
+  2. Give it a **Name**, or leave the one Cohort suggests.
+  3. Leave **Notify me** on to get a notification each time.
+  4. Click **Create**.
 
-A watch tells you at most once a minute. You can have five watches
-running at once. The bell on the bar shows how many watches the log has.
-**About** lists them, with **End** to stop one.
+The event is under **Yours** on the machine's **Events** page. Your
+agents and programs can register to it, so they are told too.
 
 ## Read back in time
 
@@ -311,7 +317,7 @@ who, the mask and how long, as for any artifact. See
   `db password=******** connected`.
 - Your machine reads the source only while someone reads it (or while it
   keeps history). It stops 30 seconds after the last reader leaves.
-- Readers search and watch with their own mask. They never see past it.
+- Readers search with their own mask. They never see past it.
 - In a collaboration, the log's **Settings** has **Readers may keep a
   copy** (readers then get **Save**) and **Keep history**. It also lists
   who read the log.
@@ -329,7 +335,6 @@ From a terminal:
 | `cohort new log` | Makes a log and shares it in a collaboration |
 | `cohort follow <log>` | Shows a log's lines in the terminal as they come |
 | `cohort query <log>` | Searches a log |
-| `cohort watch <log>` | Starts a watch |
 
 Example: the errors of the last hour in `app.log`:
 
