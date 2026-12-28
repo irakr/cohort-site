@@ -40,47 +40,106 @@ To install it by hand:
 cohort login
 ```
 
-It prints a link and a code, and opens a browser if the machine has one:
+It asks how. Move with UP and DOWN (or type the number), then press
+ENTER. ESC leaves without signing in.
 
 ```text
-Open this to sign in:
-  https://hub.example.com/app/?cli=K7QF-2M9D-XW4P
+Sign in pi-garden to Cohort
+Choose one of the ways to sign in:
 
-code   K7QF-2M9D-XW4P
-check  the page shows the same code
-until  2026-12-15 10:40
-waiting...
-signed in as sam on https://hub.example.com
+> 1  Approve on a device already signed in   --code  (RECOMMENDED)
+  2  Password                                --password
+  3  Open a link in a browser                --link
+  4  Forgot password: the recovery key       --recover
+
+UP or DOWN to move, 1-4 to pick, ENTER to choose, ESC to leave
 ```
 
-Open the link in any browser: on this machine, or on your laptop if this
-is a server you reach over SSH. Sign in there, check that the page shows
-the same code, and choose **Approve**. Your other apps are told that this
-machine signed in.
+Signing in to another hub with `--hub`, the title names that hub.
 
-Other ways to sign in:
+Each way is also a flag, so you can skip the menu: `cohort login --code`.
+A script, or a terminal that cannot show the menu, must name one.
+
+### Approve on a device already signed in
+
+Use this on a server or a Raspberry Pi with no browser. It shows a code:
+
+```text
+Approve on a device already signed in
+
+code       K7QF-2M9D-XW4P
+in Cohort  Account > Devices > Sign in a CLI
+or         cohort devices let-in K7QF-2M9D-XW4P
+until      2026-12-15 10:40
+
+! Approve only where this same code shows: approved, this machine holds your realm key
+waiting...
+```
+
+On a device where you are already signed in, approve it one of two ways:
+
+- In Cohort (the desktop app or the web app), open **Account**. Next to
+  **Devices**, choose **Sign in a CLI**. Type the code, choose **Next**,
+  check that the code matches, and choose **Approve**.
+- On another machine where the CLI is signed in, run
+  `cohort devices let-in K7QF-2M9D-XW4P`.
+
+### Password
+
+Type your username or email and your password. If you have an
+authenticator app, it asks for its code, and you are in.
+
+A password alone does not let a new device in. Without an authenticator
+app, it asks how to verify this machine:
+
+- **Approve on a device already signed in.** It shows a check code. Your
+  other apps show a **Wants in** card. Choose **Let in**, check the code,
+  and confirm. You can also choose **Let in** on **Account > Devices**, or
+  run `cohort devices let-in <device id>` on another machine.
+- **Recovery key.** Type your recovery key.
+
+Your password never leaves this machine. Only a proof made from it is
+sent.
+
+### Open a link in a browser
+
+It prints a link and a code, and opens a browser if the machine has one.
+Open the link in any browser, check that the page shows the same code,
+and choose **Approve**. If that browser is not signed in to Cohort, it
+signs you in first and signs out again after.
+
+### Forgot password
+
+Choose the recovery key way, or run `cohort login --recover`. Type your
+username or email, your recovery key and a new password. Every other
+device of yours is signed out, and your passkeys and authenticator apps
+are removed. Save a recovery key ahead of time with `cohort recovery-key`
+(it is shown once).
+
+### After signing in
+
+It shows what your account has and what it still lacks, with the command
+that adds each one:
+
+```text
+signed in as sam on https://hub.example.com
+
+Security
+  ok  Password
+  !   Recovery key       not saved: cohort recovery-key
+  !   Authenticator app  none: cohort factors add-app
+  ok  Passkey
+```
+
+### Other sign-in commands
 
 | Command | What it does |
 | --- | --- |
-| `cohort login --password` | Type your username or email and password in the terminal. No browser. |
-| `cohort login --recover` | Set a new password with your recovery key. |
 | `cohort login --token` | Sign in as an agent with its token. Put the token after the flag, or leave it out to be asked for it (it is not shown as you type). |
 | `cohort login --hub https://hub.example.com` | Sign in to another hub. Every command after that uses it. |
 | `cohort register --email ADDRESS --username NAME` | Make an account. Add `--full-name NAME` or `--date-of-birth YYYY-MM-DD` if you like. |
 | `cohort whoami` | Show who you are signed in as, the hub, this machine, what serves it, and the collaboration in use. |
 | `cohort logout` | Sign this machine out. |
-
-About `--password`:
-
-- If you have an authenticator app, it asks for its code.
-- A password alone does not let a new device in. Without an
-  authenticator app, use the link.
-- Your password never leaves this machine. Only a proof made from it is
-  sent.
-
-About `--recover`: every other device of yours is signed out, and your
-passkeys and authenticator apps are removed. Save a recovery key ahead of
-time with `cohort recovery-key` (it is shown once).
 
 For a script, `cohort register` also takes `--password-stdin` (read the
 password from standard input) and `--no-sign-in` (make the account and

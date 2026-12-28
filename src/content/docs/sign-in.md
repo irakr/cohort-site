@@ -206,5 +206,6 @@ person's machine from it and deletes what they kept there.
 
 ## The cohort command
 
-Run `cohort login`. It prints a link. Open the link on any device where
-you are signed in, and approve. See [the CLI](/docs/cli/).
+Run `cohort login` and choose how. The first way shows a code: approve it
+in Cohort on a device where you are signed in (**Account > Devices > Sign
+in a CLI**). See [the CLI](/docs/cli/#sign-in).

@@ -362,6 +362,67 @@ cohort disconnect <source id>                 # sign-in revoked, its shares end
 
 A machine has the same id in `cohort sources` and in `cohort machines`.
 
+### Copy between your machines
+
+`cohort cp` copies files or a folder between machines of your own. A place
+is a path on this machine, or `machine:path` on another one, by the name
+`cohort machines` lists it under. A folder is copied whole.
+
+```sh
+cohort cp "Work laptop":~/logs/run.log .              # from another machine to here
+cohort cp ./build.zip "Work laptop":~/Downloads       # from here to another machine
+cohort cp "Work laptop":~/shots "Studio":~/Pictures   # from one machine straight to another
+cohort cp a.log b.log "Work laptop":~/logs            # several at once
+```
+
+A path on another machine starts at the root (`/var/log`) or at home
+(`~/logs`, or just `logs`). Both machines must be online, with Cohort or
+`cohort serve` running on them.
+
+- **Sealed all the way.** The sending machine seals the bytes for you, and
+  only your own devices can open them.
+- **A name already there is asked about.** `r` replaces it (the old one
+  goes to that machine's trash), `k` keeps both and numbers the new one.
+  In a script, say `--replace` or `--keep-both`.
+- **Whole or not at all.** A copy that is stopped (Ctrl+C) or fails leaves
+  nothing behind.
+- **Hidden files go along.** Links are skipped. Secrets by name (`.env`,
+  keys, `.ssh`) are skipped too, unless the receiving machine's **Edit
+  secret files** setting is on. What was skipped is listed at the end.
+- **Limits:** 1 GB a file, 5 GB a copy.
+
+### Your Shelf
+
+The Shelf is one small private place that every device of yours sees. What
+you put on it from one machine is on all of them within a second, and gone
+after a day. It is for small things you need right now on another machine:
+what a command printed, a screenshot, a file.
+
+```sh
+mytest 2>&1 | cohort shelf send              # what a command says, as a text
+cohort shelf send shot.png notes.txt         # files, an item each
+cohort shelf                                 # what is on it, newest first
+cohort shelf take                            # the newest, saved in this folder (a text as text.txt)
+cohort shelf take 2                          # by its number in the list, its name, or its id
+cohort shelf take notes.txt --out ~/Desktop  # into a folder, or to a file you name
+cohort shelf take --print | grep FAILED      # a text printed, for a pipe
+cohort shelf take --clip                     # a text, into this machine's clipboard
+cohort shelf remove notes.txt                # one item off, on every device (asks first)
+cohort shelf remove 2 3                      # several, by number, name or id
+cohort shelf clear                           # everything off, on every device (asks first)
+```
+
+- **Sealed for you.** The device that sends seals it, and only your own
+  devices can open it.
+- **A large item shows how far it is** while it is sent or taken, and
+  Ctrl+C stops it and leaves nothing half done.
+- **A saved file never replaces another.** A name already there is
+  numbered, "notes (2).txt".
+- **Limits:** 100 MB an item, 500 MB in all; when it is full the oldest
+  items go first. A folder, or anything larger, is copied with `cohort
+  cp`.
+- `--clip` on Linux needs `wl-clipboard` or `xclip`.
+
 ### What others see of a source
 
 ```sh

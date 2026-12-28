@@ -56,6 +56,83 @@ then offers:
 - **Share**: share them in a collaboration.
 - **Clear**: untick all.
 
+## Copy between your machines
+
+You can copy files and folders between machines of your own, from any
+machine's **Files**.
+
+| To do this | Do this |
+| --- | --- |
+| Bring something to the machine you are at | Tick it, or right-click it, and choose **Download**, or press **Download** on the bar of a file you have open. Pick the folder to save it in. |
+| Send something from the machine you are at | Open the folder it should go in and press **Upload**. For a whole folder, right-click the empty part of the list and choose **Upload a folder**. |
+| Copy straight from one machine to another | Tick it, or right-click it, choose **Copy to...**, and pick the folder on the other machine. Nothing passes through the device you are sitting at. |
+
+**Download** and **Upload** are in the desktop app. **Copy to...** is in the
+web app too.
+
+- **A name already there is asked about.** **Replace** moves the one that
+  was there to that machine's trash. **Keep both** numbers the new one,
+  "run (2).log".
+- **You see it on every device.** A card shows how far the copy is, on the
+  machine that receives it, the one that sends it, and any other device of
+  yours. **Details** on the card shows what landed and what was skipped,
+  with **Stop** while it runs.
+- **It leads you to the files.** When a copy is done, its card and its
+  Details have **Show in Finder** (or **Show in Explorer**) on the machine
+  the files are on, and **Show in Files** from anywhere else.
+- **It is kept in each machine's Activity,** under **Transfers**.
+- **It is sealed.** The sending machine seals the bytes for you, and the
+  hub only passes them on.
+
+A folder is copied whole, hidden files included. Links are skipped, and so
+are secrets by name (`.env`, keys, `.ssh`) unless the receiving machine's
+**Edit secret files** setting is on. Both machines must be online. The most
+is 1 GB a file and 5 GB a copy.
+
+From a terminal, the same is `cohort cp`: see
+[Commands](/docs/cli/commands/#copy-between-your-machines).
+
+## Your Shelf
+
+The Shelf is one small private place that every device of yours sees. What
+you put on it from one device is on all of them within a second, and gone
+after a day. Use it for small things you need right now on another
+machine: what a command printed, a screenshot, a file.
+
+Click **Shelf** at the foot of the rail to open it.
+
+| To do this | Do this |
+| --- | --- |
+| Send a text | Type in the box and press Enter. |
+| Send a file | Drag it onto the Cohort window, anywhere. Or open the Shelf and press **File**. |
+| Send a screenshot, a copied file or copied text | Paste (Cmd+V or Ctrl+V) anywhere in Cohort except a text field. Or open the Shelf and press **Clipboard**. |
+| Send a file you are looking at | In **Files** of the machine you are at, right-click it and choose **Send to Shelf**, or press **Send to Shelf** on the bar of the file you have open. |
+| Send some lines of a file | Select the lines in the open file and press **Send to Shelf**. |
+| Get something | Press **Copy** or **Save** on its row, or click the row to see it whole first. |
+| Take one thing off | Press the bin on its row. |
+| Take everything off | Press **Clear all**. It asks first. |
+
+- **You are told as something arrives.** A card shows what it is, the
+  machine it came from and its first lines or a small picture, with
+  **Copy** and **Save**. Do not disturb holds the card back; the Shelf
+  still counts it.
+- **You see how far a send is.** While something is sent or saved, a card
+  shows its name, how much has gone and a bar, with **Stop**. When it is
+  done, the same card says so. With the Shelf open, its row shows the
+  same.
+- **The number on Shelf** is how many arrived since you last opened it.
+- **It is sealed.** The device that sends seals it, and only your own
+  devices can open it.
+- **A text can go straight into the clipboard.** In the desktop app, turn
+  on **Settings > This device > Copy arriving text to the clipboard**. It
+  is off until you turn it on.
+- **Limits:** 100 MB an item, 500 MB in all; when it is full the oldest
+  items go first. A folder is copied with **Copy to...** instead.
+
+**Send to Shelf** in Files is in the desktop app, for files of the machine
+you are at. From a terminal, the same Shelf is `cohort shelf`: see
+[Commands](/docs/cli/commands/#your-shelf).
+
 ## Open a file
 
 Click a file to open it beside the list. Its bar has:
@@ -127,23 +204,17 @@ How long Cohort keeps tracking it:
 
 ## Drop and paste
 
-Drop files or folders on the Cohort window, or paste them (Cmd+V or
-Ctrl+V) anywhere except a text field.
+Whatever you drop on the Cohort window, or paste (Cmd+V or Ctrl+V)
+anywhere except a text field, goes to [your Shelf](#your-shelf). The Shelf
+does not need to be open. A card tells you it is there.
 
-| Where | What happens |
-| --- | --- |
-| Outside a collaboration | Each becomes an artifact and opens in its source's Files. |
-| Inside an open collaboration | It is shared with everyone there. A dialog **Add to** the collaboration asks how long, then you click **Share**. |
-| In the web app | Files are uploaded to your Uploads after you click **Upload** in the dialog. |
+A drop or a paste never makes an artifact and never shares anything. To
+make an artifact, use **New artifact**. To share one, use **Share**.
 
-Some cases ask first or need a step:
-
-- **A file Cohort keeps out by its name** (a key, a secret, build output, a
-  hidden file) asks first. Example: **Add .env?**
-- **A Google Drive link** opens that file from the Drive account that can
-  read it. If none is connected, its row offers **Connect Google Drive**.
-
-A pasted screenshot gets a name like `image-20261108-214512.png`.
+- **A folder** is not taken: the Shelf holds texts, pictures and files.
+- **A pasted screenshot** gets a name like `image-20261108-214512.png`.
+- **A collaboration link** is the one exception. Pasting it asks whether
+  to open that collaboration.
 
 ## The artifacts list
 

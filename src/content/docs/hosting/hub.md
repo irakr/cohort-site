@@ -10,8 +10,8 @@ A hub is the server all Cohort apps connect to. It keeps accounts,
 collaborations and messages. Files and windows pass through it; it does
 not store them.
 
-- One program, `cohort-hub`, and one SQLite database file, made on first
-  start.
+- One program, `cohort-hub`, and one PostgreSQL 19 database. The hub makes
+  its tables there as it starts.
 - One port for the API, the event stream, window mirroring and live logs.
 - Plain HTTP. On the internet, always put it behind HTTPS.
 - Optional: the [agent pool](#the-agent-pool), which runs Cohort agents.
@@ -108,6 +108,7 @@ systemd keeps everything running, also after a reboot.
 | The agent pool, `cohort-agent-pool@<hub>` (restarts with the hub) | `systemctl status cohort-agent-pool@<hub>` |
 | Cloudflare tunnel and Caddy | `systemctl status cloudflared caddy` |
 | Tailscale Funnel | `tailscale funnel status` |
+| PostgreSQL 19, shared by every hub on the machine | `systemctl status 'postgresql*'` |
 | Nightly backup | `systemctl list-timers 'cohort-hub-backup@*'` |
 
 `<hub>` is the name in lower case with dashes between words, as
@@ -260,8 +261,8 @@ The desktop app always uses Cohort's own hub. People reach your hub with:
 - **The `cohort` command:**
 
   ```sh
-  cohort login --hub https://hub.example.com             # sign-in link
-  cohort login --hub https://hub.example.com --password  # at the terminal
+  cohort login --hub https://hub.example.com             # asks how
+  cohort login --hub https://hub.example.com --code      # approved on a device signed in
   cohort register --hub https://hub.example.com --email alex@example.com --username alex
   ```
 
@@ -322,10 +323,19 @@ hub, clear the database, then run the script. The script makes the agent
 pool's account again; the pool's agents are gone.
 
 **Backups.** Every night at 03:30, as the `cohort` user, the database is
-copied to `/var/backups/cohort/<hub>-<date>.db` (kept two weeks) and the
-store to `/var/backups/cohort/<hub>-store` (never its key). To restore:
-stop the hub, copy a backup over `cohort.db` (owned by `cohort`), start
-the hub. The database never holds file contents.
+dumped with `pg_dump` to `/var/backups/cohort/<hub>-<date>.dump` (kept two
+weeks) and the store copied to `/var/backups/cohort/<hub>-store` (never
+its key). To restore, stop the hub, load a dump as `postgres`, and start
+it (`--clear-db` prints this line with your machine's paths):
+
+```sh
+sudo systemctl stop cohort-hub@myhub
+sudo runuser -u postgres -- pg_restore --clean --if-exists -h /var/run/postgresql \
+  -d cohort_myhub /var/backups/cohort/myhub-<date>.dump
+sudo systemctl start cohort-hub@myhub
+```
+
+The database never holds file contents.
 
 **Logs.** `journalctl -u cohort-hub@myhub`, or
 `/var/log/cohort/myhub/hub.log` (emptied on every start; copy it first if
@@ -345,8 +355,8 @@ its store, and served with the same shares and masks.
 
 | Setting | Default | What it is |
 | --- | --- | --- |
-| `COHORT_STORE` | `store/` next to the database | The encrypted files. |
-| `COHORT_STORE_KEY` | `store.key` next to the database | The key, made on first start. |
+| `COHORT_STORE` | `store/` in `COHORT_DATA_DIR` | The encrypted files. |
+| `COHORT_STORE_KEY` | `store.key` in `COHORT_DATA_DIR` | The key, made on first start. |
 | `COHORT_STORE_QUOTA_MB` | `500` | MB one person may keep. |
 | `COHORT_STORE_DAYS` | `30` | Days a copy is kept after upload. |
 
@@ -521,13 +531,17 @@ Calls to Google are counted, never with file contents or addresses:
 
 What the script does, for hub `myhub` on port 7410.
 
-1. Install the binaries and tools:
+1. Install the binaries, the tools, and PostgreSQL 19 from the PostgreSQL
+   project's repository:
 
    ```sh
    sudo mkdir -p /opt/cohort-hub/<version>
    sudo cp cohort-hub_<version>_linux-x86_64/{cohort-hub,cohort-agent-pool} /opt/cohort-hub/<version>/
    sudo ln -sfn /opt/cohort-hub/<version> /opt/cohort-hub/current
-   sudo apt install curl jq sqlite3 tar tesseract-ocr poppler-utils tshark
+   sudo apt install curl jq tar tesseract-ocr poppler-utils tshark postgresql-common
+   sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+   sudo apt install postgresql-19
+   pg_lsclusters   # the 19 cluster's port: 5432, or 5433 if another version had 5432
    ```
 
 2. Make the user and folders:
@@ -539,14 +553,22 @@ What the script does, for hub `myhub` on port 7410.
    sudo chmod 0750 /var/lib/cohort/myhub
    ```
 
+   And the database, owned by a role of the same name as the user, which
+   signs in over the local socket as that user, with no password:
+
+   ```sh
+   sudo runuser -u postgres -- psql -c "CREATE ROLE cohort LOGIN"
+   sudo runuser -u postgres -- psql -c "CREATE DATABASE cohort_myhub OWNER cohort ENCODING 'UTF8' LOCALE_PROVIDER builtin BUILTIN_LOCALE 'C.UTF-8' TEMPLATE template0"
+   ```
+
 3. Write `/etc/cohort/myhub.env`, then
-   `sudo chown root:cohort` and `sudo chmod 0640` it:
+   `sudo chown root:cohort` and `sudo chmod 0640` it (add `&port=5433` to
+   the URL if that is the cluster's port):
 
    ```ini
    COHORT_BIND=127.0.0.1:7410
-   COHORT_DB=/var/lib/cohort/myhub/cohort.db
-   COHORT_STORE=/var/lib/cohort/myhub/store
-   COHORT_STORE_KEY=/var/lib/cohort/myhub/store.key
+   COHORT_DATABASE_URL=postgres:///cohort_myhub?host=/var/run/postgresql&user=cohort
+   COHORT_DATA_DIR=/var/lib/cohort/myhub
    COHORT_LOG_DIR=/var/log/cohort/myhub
    COHORT_NAME="MyHub"
    ```
@@ -560,8 +582,8 @@ What the script does, for hub `myhub` on port 7410.
    ```ini
    [Unit]
    Description=Cohort hub (%i)
-   After=network-online.target
-   Wants=network-online.target
+   After=network-online.target postgresql@19-main.service
+   Wants=network-online.target postgresql@19-main.service
 
    [Service]
    User=cohort
@@ -601,12 +623,14 @@ What the script does, for hub `myhub` on port 7410.
    ```ini
    [Unit]
    Description=Back up the Cohort hub database (%i)
+   After=postgresql@19-main.service
 
    [Service]
    Type=oneshot
    User=cohort
    Group=cohort
-   ExecStart=/bin/sh -c 'sqlite3 /var/lib/cohort/%i/cohort.db ".backup /var/backups/cohort/%i-$$(date +%%F).db" && find /var/backups/cohort -name "%i-*.db" -mtime +14 -delete'
+   EnvironmentFile=/etc/cohort/%i.env
+   ExecStart=/bin/sh -c '/usr/lib/postgresql/19/bin/pg_dump --format=custom --file=/var/backups/cohort/%i-$$(date +%%F).dump "$$COHORT_DATABASE_URL" && find /var/backups/cohort -name "%i-*.dump" -mtime +14 -delete'
    ExecStart=/bin/sh -c 'if [ -d /var/lib/cohort/%i/store ]; then rm -rf /var/backups/cohort/%i-store.new && cp -a /var/lib/cohort/%i/store /var/backups/cohort/%i-store.new && rm -rf /var/backups/cohort/%i-store && mv /var/backups/cohort/%i-store.new /var/backups/cohort/%i-store; fi'
    ```
 
@@ -674,14 +698,15 @@ What the script does, for hub `myhub` on port 7410.
 | Setting | Default without the script | What it is |
 | --- | --- | --- |
 | `COHORT_BIND` | `127.0.0.1:7400` | Address and port. Keep it on loopback. |
-| `COHORT_DB` | `<OS config dir>/cohort/config/cohort.db` | The database: the hub's whole state. |
+| `COHORT_DATABASE_URL` | none; the hub will not start without it | The PostgreSQL database: the hub's whole state. |
+| `COHORT_DATA_DIR` | `<OS config dir>/cohort/config` | Where the store and the keys are kept. |
 | `COHORT_LOG_DIR` | `<OS config dir>/cohort/logs` | Where `hub.log` goes. |
 | `COHORT_NAME` | the machine's host name | The name apps show. Up to 48 characters. |
 | `COHORT_ALLOWED_ORIGINS` | the desktop app's origins | Allowed browser origins, comma-separated. No need to set it. |
 | `COHORT_STORE`, `COHORT_STORE_KEY`, `COHORT_STORE_QUOTA_MB`, `COHORT_STORE_DAYS` | see [The store](#the-store) | Files shared from the web app. |
 | `COHORT_PUBLIC_URL` | none | Public address, no `/` at the end. Needed for Google Drive. |
 | `COHORT_GOOGLE_CLIENT_ID`, `COHORT_GOOGLE_CLIENT_SECRET` | none | The Google client. |
-| `COHORT_CONNECTOR_KEY` | `connector.key` next to the database | Encrypts Google sign-ins. |
+| `COHORT_CONNECTOR_KEY` | `connector.key` in `COHORT_DATA_DIR` | Encrypts Google sign-ins. |
 | `COHORT_OPERATOR` | none | Username that may read the Google Drive figures. |
 | `RUST_LOG` | `cohort_hub=info,tower_http=info` | What is logged. |
 

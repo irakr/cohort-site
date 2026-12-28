@@ -26,7 +26,7 @@ see [One line](/docs/install/#one-line).
 
 | Command | What it does |
 | --- | --- |
-| `cohort serve status` | Shows what serves this machine, and whether the service is on. |
+| `cohort serve status` | Shows what serves this machine now, and whether it starts on boot (`cohort serve enable`). |
 | `cohort serve start` | Starts serving in the background, if nothing serves yet. |
 | `cohort serve stop` | Stops serving. Shares stay, and show as not available. |
 | `cohort serve run` | Serves in this terminal, until Ctrl-C. |
@@ -38,8 +38,12 @@ For example:
 ```text
 $ cohort serve status
 nothing serves this machine
-service: off
+Start on boot: off (cohort serve enable)
 ```
+
+`cohort serve start` serves now, until `cohort serve stop`, a sign-out or
+a restart. `Start on boot` is about the service: on once `cohort serve enable`
+has made it, so the machine serves from when it starts.
 
 Good to know:
 
