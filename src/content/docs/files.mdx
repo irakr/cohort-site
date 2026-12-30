@@ -65,17 +65,26 @@ machine's **Files**.
 | --- | --- |
 | Bring something to the machine you are at | Tick it, or right-click it, and choose **Download**, or press **Download** on the bar of a file you have open. Pick the folder to save it in. |
 | Send something from the machine you are at | Open the folder it should go in and press **Upload**. For a whole folder, right-click the empty part of the list and choose **Upload a folder**. |
-| Copy straight from one machine to another | Tick it, or right-click it, choose **Copy to...**, and pick the folder on the other machine. Nothing passes through the device you are sitting at. |
+| Copy straight to another machine, or to several | Tick it, or right-click it, and choose **Copy to...**. Tick the machines, open the folder and press **Choose this folder**. |
+| Copy from one place and paste in another | Tick it and press Cmd+C or Ctrl+C, open the other folder, on any machine, and press Cmd+V or Ctrl+V. **Copy** and **Paste** are in the right-click menus too. |
+| Drag it | Drag files from your desktop onto a machine's list, or drag a row of the list onto a folder. The folder it will go into is outlined. |
 
-**Download** and **Upload** are in the desktop app. **Copy to...** is in the
-web app too.
+**Download**, **Upload**, and dropping or pasting files of the machine you
+are at are in the desktop app. The rest is in the web app too.
+
+- **The same folder on several machines.** The folder you choose on one
+  machine is looked for on the others you ticked, at the same place in the
+  home folder. A machine that does not have it asks you for a folder, or
+  leave it out.
+- **Nothing passes through the device you are sitting at** when you copy
+  between two other machines.
 
 - **A name already there is asked about.** **Replace** moves the one that
   was there to that machine's trash. **Keep both** numbers the new one,
   "run (2).log".
 - **You see it on every device.** A card shows how far the copy is, on the
   machine that receives it, the one that sends it, and any other device of
-  yours. **Details** on the card shows what landed and what was skipped,
+  yours. A copy to several machines is one card, with a line for each. **Details** on the card shows what landed and what was skipped,
   with **Stop** while it runs.
 - **It leads you to the files.** When a copy is done, its card and its
   Details have **Show in Finder** (or **Show in Explorer**) on the machine
@@ -104,11 +113,12 @@ Click **Shelf** at the foot of the rail to open it.
 | To do this | Do this |
 | --- | --- |
 | Send a text | Type in the box and press Enter. |
-| Send a file | Drag it onto the Cohort window, anywhere. Or open the Shelf and press **File**. |
-| Send a screenshot, a copied file or copied text | Paste (Cmd+V or Ctrl+V) anywhere in Cohort except a text field. Or open the Shelf and press **Clipboard**. |
-| Send a file you are looking at | In **Files** of the machine you are at, right-click it and choose **Send to Shelf**, or press **Send to Shelf** on the bar of the file you have open. |
+| Send a file or a folder | Drag it onto **Shelf** on the rail, or onto the open Shelf. Or open the Shelf and press **File**. |
+| Send a screenshot, a copied file or copied text | Open the Shelf and paste (Cmd+V or Ctrl+V), or press **Clipboard**. |
+| Send something you see in Files | On any machine of yours, right-click it and choose **Send to Shelf**, or press **Send to Shelf** on the bar of the file you have open. |
 | Send some lines of a file | Select the lines in the open file and press **Send to Shelf**. |
 | Get something | Press **Copy** or **Save** on its row, or click the row to see it whole first. |
+| Put it in a folder of any machine | Press **Copy to...** on its row. Or open that folder in **Files**, right-click the empty part of the list and choose **Paste from Shelf**, or drag the row onto the list. |
 | Take one thing off | Press the bin on its row. |
 | Take everything off | Press **Clear all**. It asks first. |
 
@@ -127,10 +137,23 @@ Click **Shelf** at the foot of the rail to open it.
   on **Settings > This device > Copy arriving text to the clipboard**. It
   is off until you turn it on.
 - **Limits:** 100 MB an item, 500 MB in all; when it is full the oldest
-  items go first. A folder is copied with **Copy to...** instead.
+  items go first.
 
-**Send to Shelf** in Files is in the desktop app, for files of the machine
-you are at. From a terminal, the same Shelf is `cohort shelf`: see
+### What stays on its machine
+
+A folder, a file over 100 MB, a file the Shelf has no room for, and
+anything you send from another machine's Files stay where they are. The
+Shelf then holds where it is, not a copy:
+
+- Its row says **On** and the machine's name, and takes none of the
+  Shelf's room.
+- **Save** and **Copy to...** copy it straight from that machine. You get
+  it as it is at that moment.
+- While that machine is away, the row says so and only **Remove** is
+  there. Removing it from the Shelf never touches the file.
+- A file over 1 GB is not taken.
+
+From a terminal, the same Shelf is `cohort shelf`: see
 [Commands](/docs/cli/commands/#your-shelf).
 
 ## Open a file
@@ -204,17 +227,26 @@ How long Cohort keeps tracking it:
 
 ## Drop and paste
 
-Whatever you drop on the Cohort window, or paste (Cmd+V or Ctrl+V)
-anywhere except a text field, goes to [your Shelf](#your-shelf). The Shelf
-does not need to be open. A card tells you it is there.
+A drop or a paste goes to the place you make it on. Two places take one:
 
-A drop or a paste never makes an artifact and never shares anything. To
-make an artifact, use **New artifact**. To share one, use **Share**.
+| Place | Drop | Paste (Cmd+V or Ctrl+V) | What it takes |
+| --- | --- | --- | --- |
+| [Your Shelf](#your-shelf) | On **Shelf** on the rail, or on the open Shelf | While the Shelf is open | Files, folders, pictures and text |
+| A machine's **Files** | On the list, or on a folder in it | While the list is on screen and the Shelf is closed | Files, folders and pictures |
 
-- **A folder** is not taken: the Shelf holds texts, pictures and files.
+While you drag, the places that take it have a dashed outline. The one
+under the pointer has a solid one, and says what a drop there does.
+
+Anywhere else, a drop or a paste does nothing. It never makes an artifact
+and never shares anything. To make an artifact, use **New artifact**. To
+share one, use **Share**.
+
 - **A pasted screenshot** gets a name like `image-20261108-214512.png`.
-- **A collaboration link** is the one exception. Pasting it asks whether
-  to open that collaboration.
+- **A paste in a text field** is typed into that field.
+- **A collaboration link** can be pasted anywhere. Cohort asks whether to
+  open that collaboration.
+- **In the web app,** files from your computer go onto the Shelf only. A
+  folder is not taken there: a browser hands over files alone.
 
 ## The artifacts list
 

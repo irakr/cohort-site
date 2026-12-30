@@ -338,8 +338,9 @@ sudo systemctl start cohort-hub@myhub
 The database never holds file contents.
 
 **Logs.** `journalctl -u cohort-hub@myhub`, or
-`/var/log/cohort/myhub/hub.log` (emptied on every start; copy it first if
-you need it). For more detail, set
+`/var/log/cohort/myhub/hub.log`. It goes on from one run to the next, and
+each start is a line that says `hub started`. At 10 MB it becomes
+`hub.log.1`, and five older files are kept. For more detail, set
 `RUST_LOG=cohort_hub=info,tower_http=debug,sqlx=warn` in
 `/etc/cohort/<hub>.env`: it logs each request's time and any database
 statement over a second.

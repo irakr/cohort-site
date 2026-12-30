@@ -373,6 +373,7 @@ cohort cp "Work laptop":~/logs/run.log .              # from another machine to 
 cohort cp ./build.zip "Work laptop":~/Downloads       # from here to another machine
 cohort cp "Work laptop":~/shots "Studio":~/Pictures   # from one machine straight to another
 cohort cp a.log b.log "Work laptop":~/logs            # several at once
+cohort cp app.conf --to "Studio":conf --to pi:conf    # to several machines, a --to for each
 ```
 
 A path on another machine starts at the root (`/var/log`) or at home
@@ -407,6 +408,8 @@ cohort shelf take 2                          # by its number in the list, its na
 cohort shelf take notes.txt --out ~/Desktop  # into a folder, or to a file you name
 cohort shelf take --print | grep FAILED      # a text printed, for a pipe
 cohort shelf take --clip                     # a text, into this machine's clipboard
+cohort shelf take 2 --to "Studio":Desktop    # into a folder of another machine; --to again for each
+cohort shelf send ~/logs                     # a folder: it stays here, and is copied from here when taken
 cohort shelf remove notes.txt                # one item off, on every device (asks first)
 cohort shelf remove 2 3                      # several, by number, name or id
 cohort shelf clear                           # everything off, on every device (asks first)
@@ -419,8 +422,12 @@ cohort shelf clear                           # everything off, on every device (
 - **A saved file never replaces another.** A name already there is
   numbered, "notes (2).txt".
 - **Limits:** 100 MB an item, 500 MB in all; when it is full the oldest
-  items go first. A folder, or anything larger, is copied with `cohort
-  cp`.
+  items go first.
+- **A folder, a file over 100 MB, or one there is no room for stays on
+  your machine.** The list says `on` and the machine's name. Taking it
+  copies it straight from there, so that machine must be online, with
+  Cohort or `cohort serve` running. `--replace` and `--keep-both` answer
+  for a name already there.
 - `--clip` on Linux needs `wl-clipboard` or `xclip`.
 
 ### What others see of a source
