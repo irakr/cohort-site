@@ -576,7 +576,8 @@ itself. Up to 100 writes a day.
 With **Ask each time**, the call waits for your answer (up to 10 minutes).
 If you have not answered by then, the call ends with `not_answered`, and
 the program is told what happened later through `receive` (`woken_by` is
-`write`). If you deny it, the call ends with `denied`.
+`write`). If you deny it, the call ends with `denied`. If as many asks and
+writes wait for you already as you allow, it ends with `too_many`.
 
 Both answers say `how` the file was written: `create`, `replace` or
 `append`.

@@ -105,6 +105,11 @@ folded. Then:
 The program waits up to 10 minutes for your answer. If you answer later
 (within a day), the program finds out through `receive`.
 
+Writes waiting for your answer count towards **Asks waiting at once**. Past
+that limit the next one is refused with `too_many`. Raise the limit if a
+workflow saves several files at a time into a folder set to **Ask each
+time**. Writes under **Allow always** never count.
+
 Each answer is kept with the call in **Calls**: **Allowed once**,
 **Allowed always**, **Denied**, or **Waiting on you**, with when you
 answered. Setting **Allow always** in the file's or folder's **Info**
@@ -131,7 +136,7 @@ On **API**, **Limits**:
 | Calls a minute | 60 |
 | Calls a day | 5,000 |
 | Data out a day, MB | 100 |
-| Asks waiting at once | 5 |
+| Asks waiting at once, writes included | 5 |
 | Notifications | Off |
 | Notifications an hour | 10 |
 

@@ -89,6 +89,7 @@ new binary next to the old one (three versions are kept in
 | `--pool-key-<provider>` | Set or replace a provider key: `anthropic`, `openai`, `gemini`, `deepseek`. See [Add a provider](#add-a-provider-or-replace-a-key). |
 | `--ai-model <provider>/<model>` | The [Cohort AI model](#the-cohort-ai-model). |
 | `--google-app` | Set or replace the [Google client](#google-drive). |
+| `--tell <username>` | The account told in its apps when the hub is [in trouble](#when-the-hub-is-in-trouble). |
 | `--yes`, `-y` | Use every default, ask nothing. |
 | `--status`, `--restart`, `--stop`, `--clear-db` | [Look after the hub](#look-after-the-hub). One at a time. |
 | `--help`, `-h` | List the options. |
@@ -299,7 +300,7 @@ Add `--name` if the machine has more than one hub.
 
 | Task | Command | What it does |
 | --- | --- | --- |
-| Status | `sudo ./setup-and-host-cohort-hub.sh --status` | Shows service, version, health, database (accounts, collaborations), logs, agent pool, Cohort AI model, Google Drive, publishing, public address, backups and latest log lines. Changes nothing. Shows every hub unless `--name` is given. |
+| Status | `sudo ./setup-and-host-cohort-hub.sh --status` | Shows service, version, health, database (accounts, collaborations), disk, store, page drawing, clean-up jobs, what is wrong now, logs, agent pool, Cohort AI model, Google Drive, publishing, public address, backups and latest log lines. Changes nothing. Shows every hub unless `--name` is given. |
 | Restart | `sudo ./setup-and-host-cohort-hub.sh --restart` | Restarts the hub, the agent pool and what publishes it, then waits until it answers. |
 | Stop | `sudo ./setup-and-host-cohort-hub.sh --stop` | Stops the hub and pool, and keeps them from starting at boot. Deletes nothing. Run the script again to start. |
 | Upgrade | `sudo ./setup-and-host-cohort-hub.sh` | Installs the new version and restarts. |
@@ -324,8 +325,10 @@ pool's account again; the pool's agents are gone.
 
 **Backups.** Every night at 03:30, as the `cohort` user, the database is
 dumped with `pg_dump` to `/var/backups/cohort/<hub>-<date>.dump` (kept two
-weeks) and the store copied to `/var/backups/cohort/<hub>-store` (never
-its key). To restore, stop the hub, load a dump as `postgres`, and start
+weeks) and the store kept beside it in `/var/backups/cohort/<hub>-store`
+(never its key). On the same disk the store's copy takes no space: each
+file has a second name. A backup that would take the last of the disk is
+not made, and `--status` says that the last one failed. To restore, stop the hub, load a dump as `postgres`, and start
 it (`--clear-db` prints this line with your machine's paths):
 
 ```sh
@@ -336,6 +339,28 @@ sudo systemctl start cohort-hub@myhub
 ```
 
 The database never holds file contents.
+
+### When the hub is in trouble
+
+Name one account to be told, once:
+
+```sh
+sudo ./setup-and-host-cohort-hub.sh --tell alex
+```
+
+Its apps show a card, which goes by itself once the trouble is over.
+
+| Card | What to do |
+| --- | --- |
+| Hub disk nearly full | Free some space, or add a disk. Nothing is refused yet. |
+| Hub disk full | New uploads, Shelf items, copies and large files are refused until there is space. Signing in, sharing, small files and messages go on. |
+| Hub clean-up late | A clean-up job keeps failing. `--status` says which and why. |
+| Hub store does not match its database | Most stored files are unknown to the database: often a database restored from an old backup. Nothing is deleted meanwhile. |
+
+| Setting | Default | What it is |
+| --- | --- | --- |
+| `COHORT_DISK_FLOOR_GB` | `10` | GB of free disk under which the hub takes no new files. The card comes at twice that. On a small disk it is a tenth of the disk at most. |
+| `COHORT_HUB_TELLS` | none | The username told. `--tell` sets it. |
 
 **Logs.** `journalctl -u cohort-hub@myhub`, or
 `/var/log/cohort/myhub/hub.log`. It goes on from one run to the next, and
@@ -368,6 +393,25 @@ its store, and served with the same shares and masks.
 - The hub needs `tesseract`, poppler's `pdftotext` and `pdftoppm`, and
   `tshark`. The script installs them. Without them, the hub refuses those
   files; it never serves them unmasked.
+
+### Files passing through
+
+A file shared from someone's machine passes through the hub to whoever
+opens it. Up to 4 MB is held in memory. A larger file goes to the store's
+disk, encrypted with a key that is only in memory, so a restart makes it
+unreadable. Changes waiting for a machine that is away are kept encrypted
+on the same disk.
+
+| Setting | Default | What it is |
+| --- | --- | --- |
+| `COHORT_MEMORY_MB` | `2048` | MB of passing files held in memory. |
+| `COHORT_SPOOL_GB` | `32` | GB of passing files held on disk. |
+
+- Each person has room of their own: 32 MB in memory and 4 GB on disk. When
+  it is full, that person's next file waits its turn. Nobody else waits.
+- Leave free disk space for `COHORT_SPOOL_GB` and about 20 GB more. On a
+  small disk, set it lower.
+- The nightly backup leaves passing files out.
 
 ## The agent pool
 
@@ -594,6 +638,8 @@ What the script does, for hub `myhub` on port 7410.
    ExecStart=/opt/cohort-hub/current/cohort-hub
    Restart=on-failure
    RestartSec=5
+   LimitNOFILE=65536
+   OOMPolicy=continue
    NoNewPrivileges=true
    ProtectSystem=strict
    ProtectHome=true
@@ -632,10 +678,11 @@ What the script does, for hub `myhub` on port 7410.
    Group=cohort
    EnvironmentFile=/etc/cohort/%i.env
    ExecStart=/bin/sh -c '/usr/lib/postgresql/19/bin/pg_dump --format=custom --file=/var/backups/cohort/%i-$$(date +%%F).dump "$$COHORT_DATABASE_URL" && find /var/backups/cohort -name "%i-*.dump" -mtime +14 -delete'
-   ExecStart=/bin/sh -c 'if [ -d /var/lib/cohort/%i/store ]; then rm -rf /var/backups/cohort/%i-store.new && cp -a /var/lib/cohort/%i/store /var/backups/cohort/%i-store.new && rm -rf /var/backups/cohort/%i-store && mv /var/backups/cohort/%i-store.new /var/backups/cohort/%i-store; fi'
+   ExecStart=/bin/sh -c 'if [ -d /var/lib/cohort/%i/store ]; then rm -rf /var/backups/cohort/%i-store.new && mkdir -m 0700 /var/backups/cohort/%i-store.new && find /var/lib/cohort/%i/store -mindepth 1 -maxdepth 1 ! -name spool ! -name transfers ! -name waiting -exec cp -al -t /var/backups/cohort/%i-store.new {} + && rm -rf /var/backups/cohort/%i-store && mv /var/backups/cohort/%i-store.new /var/backups/cohort/%i-store; fi'
    ```
 
-   and `/etc/systemd/system/cohort-hub-backup@.timer`:
+   If the backups are on another disk than the store, write `cp -a` in
+   place of `cp -al`. Then `/etc/systemd/system/cohort-hub-backup@.timer`:
 
    ```ini
    [Unit]
@@ -705,6 +752,8 @@ What the script does, for hub `myhub` on port 7410.
 | `COHORT_NAME` | the machine's host name | The name apps show. Up to 48 characters. |
 | `COHORT_ALLOWED_ORIGINS` | the desktop app's origins | Allowed browser origins, comma-separated. No need to set it. |
 | `COHORT_STORE`, `COHORT_STORE_KEY`, `COHORT_STORE_QUOTA_MB`, `COHORT_STORE_DAYS` | see [The store](#the-store) | Files shared from the web app. |
+| `COHORT_MEMORY_MB`, `COHORT_SPOOL_GB` | `2048`, `32` | See [Files passing through](#files-passing-through). |
+| `COHORT_DISK_FLOOR_GB`, `COHORT_HUB_TELLS` | `10`, none | See [When the hub is in trouble](#when-the-hub-is-in-trouble). |
 | `COHORT_PUBLIC_URL` | none | Public address, no `/` at the end. Needed for Google Drive. |
 | `COHORT_GOOGLE_CLIENT_ID`, `COHORT_GOOGLE_CLIENT_SECRET` | none | The Google client. |
 | `COHORT_CONNECTOR_KEY` | `connector.key` in `COHORT_DATA_DIR` | Encrypts Google sign-ins. |
@@ -719,7 +768,8 @@ What the script does, for hub `myhub` on port 7410.
   read nothing until verified. Five wrong passwords make the next try wait
   a minute.
 - **What the hub keeps:** accounts, collaborations, messages, asks, shares
-  and who opened what. Never window frames or desktop-shared files.
+  and who opened what. Never window frames. A desktop-shared file only
+  passes through.
 - **The store:** each file encrypted with AES-256-GCM under its own key,
   wrapped by the store key. The hub's operator can read files.
 - **Open ports:** none for a tunnel or Funnel; 80 and 443 for Caddy.
