@@ -77,6 +77,7 @@ A failed call returns an HTTP error status and a body like this:
 | `denied` | 403 | You said no. |
 | `not_answered` | 502 | No answer yet from you or from the machine. |
 | `unavailable` | 503 | The machine is offline. |
+| `busy` | 503 | Cohort is busy. Wait as long as `Retry-After` says, then try again. |
 | `too_many` | 429 | A limit was reached. |
 | `too_large` | 413 | Too much data in one call. |
 | `invalid` | 400 | A field is missing or wrong. |
