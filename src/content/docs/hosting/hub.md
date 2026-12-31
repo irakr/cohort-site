@@ -768,7 +768,7 @@ What the script does, for hub `myhub` on port 7410.
   read nothing until verified. Five wrong passwords make the next try wait
   a minute.
 - **What the hub keeps:** accounts, collaborations, messages, asks, shares
-  and who opened what. Never window frames. A desktop-shared file only
+  and, for 90 days, who opened what. Never window frames. A desktop-shared file only
   passes through.
 - **The store:** each file encrypted with AES-256-GCM under its own key,
   wrapped by the store key. The hub's operator can read files.

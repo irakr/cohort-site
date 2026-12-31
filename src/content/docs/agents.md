@@ -177,6 +177,8 @@ Whatever it is told, Cohort holds every agent to these limits:
 | Messages and comments | 20 a minute |
 | Offered commands | 5 a minute |
 | Asks waiting at once | 5 |
+| Files on their way at once | 75, with your other agents and your API keys |
+| Files asked for | 450 a minute, with your other agents and your API keys |
 | Tool calls in one turn | 100. Then the turn stops and says so. |
 | Tools | Only the ones for the capabilities you gave it. |
 

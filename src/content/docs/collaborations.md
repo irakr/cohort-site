@@ -168,11 +168,32 @@ Cohort never answers an ask for you.
 | --- | --- |
 | **Overview** | What is shared here, grouped by kind. **Live now**, the latest activities and messages, your asks still waiting (**Waiting**), and shares that ended (**Ended**). |
 | **Brief** | What the collaboration is about. |
-| **Activities** | Who shared what with whom, who opened what, and what ended. Each line has quick actions. |
+| **Activities** | Who shared what with whom, who opened what, and what ended. Each line has quick actions. See [Who opened what](#who-opened-what). |
 | Files, Logs, Traffic, Screens, ... | One tab for each kind of thing shared here. |
 | **Conversation** | The collaboration's chat. |
 | **All comments** | Every comment thread on files here, newest first. |
 | **Search** | Names, comments, messages and people you can already see. Press `/` to open it. |
+
+## Who opened what
+
+**Activities** has a line each time somebody receives something of yours, or
+you receive something of theirs: a file opened or downloaded, the facts
+about it, a log followed, a question asked of a log.
+
+- Only the two of you see the line: the person who read it and the holder.
+- The same thing opened again within an hour stays one line, with how many
+  times: "opened app.log, 14 times". Point at the time for the first and
+  the last.
+- A line is there from the first bytes sent, so a download stopped half way
+  also shows.
+- A log that is followed shows its line at once, and its number of lines
+  each minute.
+- Lines are kept for 90 days, also in an archived collaboration.
+- The newest 50 are shown. **Show older reads** brings the next 50.
+
+One person can have 100 files on their way at once, and ask for 600 a
+minute. Past that you see **Too many files at once**. Wait a little and
+click **Retry**.
 
 ## Comments and commands
 

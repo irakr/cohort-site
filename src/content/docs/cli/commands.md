@@ -584,8 +584,8 @@ Ctrl-C.
 
 **about** shows what the hub holds of it (lines, from when to when, lines
 per second), whether its machine is sending now, how far back it goes,
-who reads it now, and who read it before (with lines, mask and
-query). The holder sees everyone. Others see only themselves and their
+who reads it now, and who read it before (with lines, how many times, mask
+and query; the latest 50, kept 90 days). The holder sees everyone. Others see only themselves and their
 own agents.
 
 ### Setups
