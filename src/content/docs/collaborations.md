@@ -195,6 +195,10 @@ One person can have 100 files on their way at once, and ask for 600 a
 minute. Past that you see **Too many files at once**. Wait a little and
 click **Retry**.
 
+One signed-in app or browser can have 32 logs and windows open at once. The
+next one says **Too many open at once**. Close one, then click
+**Try again**.
+
 ## Comments and commands
 
 Select lines in a text file. Then click:
