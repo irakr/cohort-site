@@ -524,7 +524,8 @@ POST /api/actions/unsubscribe
 
 Returns what was told to your key after `after`. If nothing is there yet,
 it waits up to 20 seconds (`wait`, 0 to 20) for something, then answers
-with nothing.
+with nothing. It is not counted in your calls a minute or a day: a key may
+make 120 of these a minute.
 
 **Request**
 

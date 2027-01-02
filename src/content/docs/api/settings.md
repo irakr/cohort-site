@@ -140,6 +140,10 @@ On **API**, **Limits**:
 | Notifications | Off |
 | Notifications an hour | 10 |
 
+Two more are fixed, for all your keys and apps together: 50 calls running
+at once, and 50 `receive` calls waiting at once. `receive` is not counted
+in the calls a minute or a day; each key may make 120 of them a minute.
+
 Turn on **Notifications** to let programs send you short messages with
 `notify`.
 
